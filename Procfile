@@ -1,0 +1,1 @@
+web: gunicorn thesis_formatter.wsgi --log-file -
