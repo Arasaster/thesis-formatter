@@ -1,0 +1,1010 @@
+{% extends 'base.html' %}
+{% block title %}ThesisFormat — Stop Formatting. Start Submitting.{% endblock %}
+
+{% block extra_css %}
+/* ── Hero ── */
+.hero {
+    padding: 96px 0 80px;
+    text-align: center;
+    position: relative;
+    border-bottom: 1px solid var(--rule);
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(26,79,219,0.04) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.hero-eyebrow { margin-bottom: 28px; animation: fade-up 0.5s ease both; }
+
+.hero .display {
+    margin-bottom: 20px;
+    animation: fade-up 0.5s 0.08s ease both;
+}
+
+.hero .lead {
+    margin: 0 auto 40px;
+    animation: fade-up 0.5s 0.16s ease both;
+}
+
+.hero-cta {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    animation: fade-up 0.5s 0.24s ease both;
+    margin-bottom: 56px;
+}
+
+.hero-proof {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    animation: fade-up 0.5s 0.32s ease both;
+}
+
+.proof-avatars {
+    display: flex;
+}
+
+.proof-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 2px solid white;
+    margin-left: -8px;
+    background: linear-gradient(135deg, var(--blue-mid), var(--blue));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: white;
+    flex-shrink: 0;
+}
+
+.proof-avatar:first-child { margin-left: 0; }
+
+.proof-text {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.proof-text strong { color: var(--ink); font-weight: 600; }
+
+/* Hero doc preview */
+.hero-doc {
+    max-width: 720px;
+    margin: 64px auto 0;
+    animation: fade-up 0.6s 0.4s ease both;
+}
+
+.doc-window {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.doc-titlebar {
+    background: var(--off-white);
+    border-bottom: 1px solid var(--rule);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.titlebar-dots { display: flex; gap: 6px; }
+.tb-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+}
+.tb-dot-r { background: #ff5f57; }
+.tb-dot-y { background: #ffbd2e; }
+.tb-dot-g { background: #28ca41; }
+
+.titlebar-name {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    flex: 1;
+    text-align: center;
+}
+
+.doc-body {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+}
+
+.doc-sidebar {
+    border-right: 1px solid var(--rule);
+    padding: 20px 16px;
+    background: var(--off-white);
+}
+
+.sidebar-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+
+.sidebar-item {
+    font-size: 12px;
+    color: var(--ink-2);
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: default;
+}
+
+.sidebar-item.active {
+    background: var(--blue-light);
+    color: var(--blue);
+    font-weight: 500;
+}
+
+.sidebar-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+    opacity: 0.5;
+}
+
+.sidebar-item.active .sidebar-dot { opacity: 1; }
+
+.doc-content {
+    padding: 28px 32px;
+}
+
+.doc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.doc-stat {
+    text-align: center;
+}
+
+.stat-val {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.stat-divider {
+    width: 1px;
+    height: 40px;
+    background: var(--rule);
+}
+
+.check-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+}
+
+.check-list li {
+    font-size: 13px;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.check-list li::before {
+    content: '✓';
+    width: 18px; height: 18px;
+    background: var(--blue-light);
+    color: var(--blue);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+/* ── How it works ── */
+.how-section {
+    padding: 100px 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+.how-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 56px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.how-step {
+    padding: 40px 32px;
+    background: var(--white);
+    border-right: 1px solid var(--rule);
+    transition: background 0.2s;
+}
+
+.how-step:last-child { border-right: none; }
+.how-step:hover { background: var(--off-white); }
+
+.how-num {
+    font-family: var(--font-display);
+    font-size: 48px;
+    font-weight: 500;
+    color: var(--blue-mid);
+    line-height: 1;
+    margin-bottom: 20px;
+}
+
+.how-step h3 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 12px;
+}
+
+.how-step p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.75;
+}
+
+/* ── Styles section ── */
+.styles-section {
+    padding: 100px 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+.styles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 56px;
+}
+
+.style-card {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    background: var(--white);
+    transition: all 0.2s;
+    cursor: default;
+}
+
+.style-card:hover {
+    border-color: var(--blue);
+    background: var(--blue-light);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.style-abbr {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--blue);
+    margin-bottom: 8px;
+}
+
+.style-full {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+}
+
+.style-desc {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* ── Testimonials ── */
+.testimonials-section {
+    padding: 100px 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+.testi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 56px;
+}
+
+.testi-card {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    background: var(--white);
+    transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.testi-card:hover {
+    box-shadow: var(--shadow);
+    border-color: var(--blue-mid);
+}
+
+.testi-stars {
+    color: #f59e0b;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+}
+
+.testi-card blockquote {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+.testi-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+}
+
+.testi-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--blue-light);
+    color: var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.testi-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.testi-uni {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+/* ── Pricing ── */
+.pricing-section { padding: 100px 0; border-bottom: 1px solid var(--rule); }
+
+.pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 56px;
+    align-items: start;
+}
+
+.p-card {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    background: var(--white);
+    transition: all 0.2s;
+}
+
+.p-card:hover { box-shadow: var(--shadow); }
+
+.p-card.featured {
+    border-color: var(--blue);
+    background: var(--blue-light);
+    position: relative;
+}
+
+.p-card.featured::before {
+    content: 'Most Popular';
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--blue);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 14px;
+    border-radius: 100px;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+}
+
+.p-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+}
+
+.p-price {
+    font-family: var(--font-display);
+    font-size: 52px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+    margin: 16px 0 4px;
+    letter-spacing: -0.02em;
+}
+
+.p-price sup {
+    font-size: 24px;
+    vertical-align: super;
+    font-weight: 500;
+}
+
+.p-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 24px;
+}
+
+.p-features {
+    list-style: none;
+    margin-bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.p-features li {
+    font-size: 13px;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.p-features li::before {
+    content: '✓';
+    color: var(--blue);
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+/* ── CTA ── */
+.cta-section { padding: 100px 0; }
+
+.cta-inner {
+    border: 1px solid var(--rule);
+    border-radius: 20px;
+    padding: 72px;
+    text-align: center;
+    background: linear-gradient(160deg, var(--blue-light) 0%, var(--white) 60%);
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-inner::after {
+    content: '"';
+    position: absolute;
+    right: 40px;
+    bottom: -20px;
+    font-family: var(--font-display);
+    font-size: 240px;
+    color: rgba(26,79,219,0.04);
+    line-height: 1;
+    pointer-events: none;
+}
+
+.cta-inner .heading-1 { margin-bottom: 16px; }
+.cta-inner .lead { margin: 0 auto 36px; }
+{% endblock %}
+
+{% block content %}
+<!-- ════════════════════════════════════════════
+     MOBILE RESPONSIVE GRID FIXES
+     Add these media queries to the bottom of
+     the <style> block in core_home.html
+════════════════════════════════════════════ -->
+
+<style>
+@media (max-width: 768px) {
+
+    /* ── Hero ── */
+    .hero { padding: 64px 20px 56px; }
+    .hero .display { font-size: 38px; }
+    .hero .lead { font-size: 15px; }
+    .hero-cta { flex-direction: column; align-items: center; }
+    .hero-doc { margin-top: 48px; }
+    .doc-body { grid-template-columns: 1fr; }
+    .doc-sidebar { display: none; }
+    .doc-row { gap: 12px; }
+
+    /* ── How it works ── */
+    .how-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .how-step {
+        border-right: none;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .how-step:last-child { border-bottom: none; }
+
+    /* ── Styles grid — single column on mobile ── */
+    .styles-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .style-card {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 20px;
+    }
+
+    .style-abbr {
+        font-size: 26px;
+        margin-bottom: 0;
+        flex-shrink: 0;
+        min-width: 72px;
+    }
+
+    /* ── Testimonials — single column ── */
+    .testi-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    /* ── Pricing — single column ── */
+    .pricing-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .p-card.featured {
+        transform: none;
+        order: -1;
+    }
+
+    /* ── CTA ── */
+    .cta-inner {
+        padding: 48px 24px;
+    }
+
+    .cta-inner .heading-1 { font-size: 28px; }
+}
+
+@media (max-width: 480px) {
+
+    /* Hero proof row */
+    .hero-proof {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+
+    /* Doc window stats */
+    .doc-row {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+    }
+
+    .stat-divider { display: none; }
+
+    /* Styles section title */
+    .styles-section .heading-1,
+    .testimonials-section .heading-1,
+    .pricing-section .heading-1,
+    .how-section .heading-1 {
+        font-size: 30px;
+    }
+
+    /* Pricing card */
+    .p-card { padding: 28px 20px; }
+    .p-price { font-size: 44px; }
+}
+
+/* ── Pricing page (payments/pricing.html) ── */
+@media (max-width: 768px) {
+    .p-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .p-card.featured {
+        transform: none;
+        order: -1;
+    }
+
+    .pricing-layout {
+        padding: 48px 20px;
+    }
+}
+
+/* ── Dashboard sidebar collapse on mobile ── */
+@media (max-width: 768px) {
+    .dash-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .dash-sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--rule);
+        padding: 16px 0;
+    }
+
+    .dash-sidebar-inner {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 0 16px;
+    }
+
+    .sidebar-section-label { display: none; }
+
+    .sidebar-nav-link {
+        flex: 0 0 auto;
+        margin-bottom: 0;
+    }
+
+    .dash-main { padding: 24px 20px; }
+
+    .stats-row { grid-template-columns: 1fr; }
+
+    .welcome-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+}
+
+/* ── Upload page ── */
+@media (max-width: 768px) {
+    .upload-layout { padding: 40px 20px; }
+
+    .style-select-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .style-select-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ── Documents list ── */
+@media (max-width: 768px) {
+    .docs-layout { padding: 40px 20px; }
+
+    .data-table thead { display: none; }
+
+    .data-table tr {
+        display: flex;
+        flex-direction: column;
+        border-bottom: 1px solid var(--rule);
+        padding: 16px;
+    }
+
+    .data-table td {
+        border-bottom: none;
+        padding: 3px 0;
+        font-size: 13px;
+    }
+
+    .data-table tr:last-child { border-bottom: none; }
+}
+
+/* ── Result page ── */
+@media (max-width: 768px) {
+    .result-layout { padding: 40px 20px; }
+    .result-header { flex-direction: column; gap: 16px; }
+    .download-box { padding: 32px 20px; }
+}
+
+/* ── Processing page ── */
+@media (max-width: 768px) {
+    .processing-layout { padding: 56px 20px; }
+}
+</style>
+<!-- ── Hero ── -->
+<section class="hero">
+    <div class="container">
+
+        <div class="hero-eyebrow">
+            <span class="badge badge-blue">
+                <span style="width:6px;height:6px;background:var(--blue);border-radius:50%;"></span>
+                AI-Powered Academic Formatter
+            </span>
+        </div>
+
+        <h1 class="display">
+            Stop Formatting.<br><em>Start Submitting.</em>
+        </h1>
+
+        <p class="lead">
+            Upload your thesis. Choose your citation style. Download a perfectly formatted document — cover page, TOC, Roman numerals and all — in under 60 seconds.
+        </p>
+
+        <div class="hero-cta">
+            <a href="{% url 'account_signup' %}" class="btn btn-primary btn-lg">Format My Thesis →</a>
+            <a href="#how-it-works" class="btn btn-ghost btn-lg">How it Works</a>
+        </div>
+
+        <div class="hero-proof">
+            <div class="proof-avatars">
+                <div class="proof-avatar">AN</div>
+                <div class="proof-avatar">OB</div>
+                <div class="proof-avatar">CK</div>
+                <div class="proof-avatar">MJ</div>
+            </div>
+            <p class="proof-text">Trusted by <strong>2,400+ PhD students</strong> across Africa</p>
+        </div>
+
+        <!-- Document preview window -->
+        <div class="hero-doc">
+            <div class="doc-window">
+                <div class="doc-titlebar">
+                    <div class="titlebar-dots">
+                        <div class="tb-dot tb-dot-r"></div>
+                        <div class="tb-dot tb-dot-y"></div>
+                        <div class="tb-dot tb-dot-g"></div>
+                    </div>
+                    <span class="titlebar-name">thesis_formatted_APA7.docx</span>
+                    <span class="badge badge-green">Complete</span>
+                </div>
+                <div class="doc-body">
+                    <div class="doc-sidebar">
+                        <div class="sidebar-label">Sections</div>
+                        <div class="sidebar-item">Cover Page</div>
+                        <div class="sidebar-item">Abstract</div>
+                        <div class="sidebar-item active"><span class="sidebar-dot"></span>Table of Contents</div>
+                        <div class="sidebar-item">Chapter One</div>
+                        <div class="sidebar-item">Chapter Two</div>
+                        <div class="sidebar-item">Chapter Three</div>
+                        <div class="sidebar-item">References</div>
+                    </div>
+                    <div class="doc-content">
+                        <div class="doc-row">
+                            <div class="doc-stat">
+                                <div class="stat-val">142</div>
+                                <div class="stat-label">Pages</div>
+                            </div>
+                            <div class="stat-divider"></div>
+                            <div class="doc-stat">
+                                <div class="stat-val">APA 7</div>
+                                <div class="stat-label">Citation Style</div>
+                            </div>
+                            <div class="stat-divider"></div>
+                            <div class="doc-stat">
+                                <div class="stat-val">58s</div>
+                                <div class="stat-label">Time Taken</div>
+                            </div>
+                        </div>
+                        <ul class="check-list">
+                            <li>Cover page generated automatically</li>
+                            <li>TOC with live page numbers</li>
+                            <li>Roman numerals — front matter</li>
+                            <li>Arabic numerals — body chapters</li>
+                            <li>12 tables formatted with titles</li>
+                            <li>References — hanging indent, alphabetical</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ── How it works ── -->
+<section class="how-section" id="how-it-works">
+    <div class="container">
+        <p class="eyebrow">How It Works</p>
+        <h2 class="heading-1">Three steps.<br>Zero formatting hell.</h2>
+
+        <div class="how-grid">
+            <div class="how-step">
+                <div class="how-num">01</div>
+                <h3>Upload Your Thesis</h3>
+                <p>Upload your Word document. Any structure, any size. Every heading, paragraph, and table is read and preserved exactly.</p>
+            </div>
+            <div class="how-step">
+                <div class="how-num">02</div>
+                <h3>Choose Your Style</h3>
+                <p>Select APA, MLA, Chicago, Harvard, IEEE or Oxford. Each style is built to the exact published specification — not approximated.</p>
+            </div>
+            <div class="how-step">
+                <div class="how-num">03</div>
+                <h3>Download & Submit</h3>
+                <p>Get a perfectly formatted .docx. Cover page, auto-TOC, chapter breaks, Roman numerals — all handled for you.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Styles ── -->
+<section class="styles-section">
+    <div class="container">
+        <p class="eyebrow">Supported Styles</p>
+        <h2 class="heading-1">Every major citation<br>standard, built in.</h2>
+
+        <div class="styles-grid">
+            <div class="style-card">
+                <div class="style-abbr">APA</div>
+                <div class="style-full">APA 7th Edition</div>
+                <div class="style-desc">Psychology, Social Sciences, Education</div>
+            </div>
+            <div class="style-card">
+                <div class="style-abbr">MLA</div>
+                <div class="style-full">MLA 9th Edition</div>
+                <div class="style-desc">Humanities, Literature, Languages</div>
+            </div>
+            <div class="style-card">
+                <div class="style-abbr">Chicago</div>
+                <div class="style-full">Chicago 17th Edition</div>
+                <div class="style-desc">History, Arts, Social Sciences</div>
+            </div>
+            <div class="style-card">
+                <div class="style-abbr">Harvard</div>
+                <div class="style-full">Harvard Referencing</div>
+                <div class="style-desc">General academia, Business</div>
+            </div>
+            <div class="style-card">
+                <div class="style-abbr">IEEE</div>
+                <div class="style-full">IEEE Style</div>
+                <div class="style-desc">Engineering, Technology, Computer Science</div>
+            </div>
+            <div class="style-card">
+                <div class="style-abbr">Oxford</div>
+                <div class="style-full">Oxford / OSCOLA</div>
+                <div class="style-desc">Law, Philosophy, Classics</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Testimonials ── -->
+<section class="testimonials-section" id="testimonials">
+    <div class="container">
+        <p class="eyebrow">Testimonials</p>
+        <h2 class="heading-1">PhD students love it.</h2>
+
+        <div class="testi-grid">
+            <div class="testi-card">
+                <div class="testi-stars">★★★★★</div>
+                <blockquote>"I spent 3 days manually formatting my thesis last semester. This time it took under a minute. I genuinely cried."</blockquote>
+                <div class="testi-author">
+                    <div class="testi-avatar">AN</div>
+                    <div>
+                        <div class="testi-name">Amara Nkosi</div>
+                        <div class="testi-uni">University of Lagos · PhD Education</div>
+                    </div>
+                </div>
+            </div>
+            <div class="testi-card">
+                <div class="testi-stars">★★★★★</div>
+                <blockquote>"My supervisor kept rejecting my formatting. After ThesisFormat, she accepted it on the first submission. The APA output is flawless."</blockquote>
+                <div class="testi-author">
+                    <div class="testi-avatar">OB</div>
+                    <div>
+                        <div class="testi-name">Obinna Bello</div>
+                        <div class="testi-uni">Covenant University · PhD Economics</div>
+                    </div>
+                </div>
+            </div>
+            <div class="testi-card">
+                <div class="testi-stars">★★★★★</div>
+                <blockquote>"The Roman numeral pagination alone saved me 2 hours of frustration. Every chapter break, every heading — exactly right."</blockquote>
+                <div class="testi-author">
+                    <div class="testi-avatar">CK</div>
+                    <div>
+                        <div class="testi-name">Chinwe Kalu</div>
+                        <div class="testi-uni">ABU Zaria · PhD Engineering</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Pricing ── -->
+<section class="pricing-section" id="pricing">
+    <div class="container">
+        <p class="eyebrow">Pricing</p>
+        <h2 class="heading-1">Pay once. Download instantly.</h2>
+        <p class="lead mt-8">No subscriptions. No monthly fees. Buy credits when you need them.</p>
+
+        <div class="pricing-grid">
+            <div class="p-card">
+                <div class="p-name">Starter</div>
+                <div class="p-price"><sup>$</sup>9</div>
+                <div class="p-desc">1 document credit</div>
+                <ul class="p-features">
+                    <li>1 thesis formatted</li>
+                    <li>All citation styles</li>
+                    <li>Full .docx download</li>
+                    <li>TOC + page numbers</li>
+                </ul>
+                <a href="{% url 'account_signup' %}" class="btn btn-ghost btn-full">Get Started</a>
+            </div>
+
+            <div class="p-card featured">
+                <div class="p-name">Popular</div>
+                <div class="p-price"><sup>$</sup>24</div>
+                <div class="p-desc">3 document credits · $8 each</div>
+                <ul class="p-features">
+                    <li>3 theses formatted</li>
+                    <li>All citation styles</li>
+                    <li>Full .docx download</li>
+                    <li>TOC + page numbers</li>
+                    <li>Priority processing</li>
+                </ul>
+                <a href="{% url 'account_signup' %}" class="btn btn-primary btn-full">Get Started →</a>
+            </div>
+
+            <div class="p-card">
+                <div class="p-name">Bundle</div>
+                <div class="p-price"><sup>$</sup>69</div>
+                <div class="p-desc">10 document credits · $6.90 each</div>
+                <ul class="p-features">
+                    <li>10 theses formatted</li>
+                    <li>All citation styles</li>
+                    <li>Full .docx download</li>
+                    <li>TOC + page numbers</li>
+                    <li>Priority processing</li>
+                    <li>Share with colleagues</li>
+                </ul>
+                <a href="{% url 'account_signup' %}" class="btn btn-ghost btn-full">Get Started</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── CTA ── -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-inner">
+            <h2 class="heading-1">Your thesis is due.<br>Stop formatting manually.</h2>
+            <p class="lead">Join 2,400+ PhD students who've already submitted stress-free.</p>
+            <a href="{% url 'account_signup' %}" class="btn btn-primary btn-lg">Format My Thesis Now →</a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

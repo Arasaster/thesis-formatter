@@ -1,0 +1,217 @@
+<!-- ════════════════════════════════════════════
+     PRIVACY POLICY
+     Save as: templates/core/privacy.html
+════════════════════════════════════════════ -->
+{% extends 'base.html' %}
+{% block title %}Privacy Policy — ThesisFormat{% endblock %}
+
+{% block extra_css %}
+.legal-layout {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 64px 40px;
+}
+
+.legal-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.legal-header h1 {
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
+}
+
+.legal-header p {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.legal-section {
+    margin-bottom: 40px;
+}
+
+.legal-section h2 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule-light);
+}
+
+.legal-section p {
+    font-size: 15px;
+    color: var(--ink-2);
+    line-height: 1.8;
+    margin-bottom: 12px;
+}
+
+.legal-section ul {
+    margin: 12px 0 12px 0;
+    padding-left: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.legal-section ul li {
+    font-size: 15px;
+    color: var(--ink-2);
+    line-height: 1.7;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.legal-section ul li::before {
+    content: '—';
+    color: var(--muted);
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.legal-highlight {
+    background: var(--blue-light);
+    border: 1px solid var(--blue-mid);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    font-size: 14px;
+    color: var(--blue);
+    margin: 16px 0;
+    line-height: 1.7;
+}
+
+.legal-contact {
+    background: var(--off-white);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    padding: 28px 32px;
+    margin-top: 48px;
+}
+
+.legal-contact h3 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+}
+
+.legal-contact p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.legal-contact a {
+    color: var(--blue);
+    font-weight: 500;
+}
+
+@media (max-width: 768px) {
+    .legal-layout { padding: 40px 20px; }
+    .legal-header h1 { font-size: 30px; }
+}
+{% endblock %}
+
+{% block content %}
+<div class="legal-layout">
+
+    <div class="legal-header">
+        <h1>Privacy Policy</h1>
+        <p>Last updated: May 2026 &nbsp;·&nbsp; Applies to ThesisFormat (thesisformat.com)</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>1. Who We Are</h2>
+        <p>ThesisFormat is an AI-powered academic document formatting tool operated as an unregistered sole trader business based in Nigeria. We help students format thesis and dissertation documents to standard academic citation styles.</p>
+        <p>For any privacy-related questions, contact us at <a href="mailto:Elishaobadahun@gmail.com" style="color:var(--blue);font-weight:500;">Elishaobadahun@gmail.com</a>.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>2. What Information We Collect</h2>
+        <p>We collect only what is necessary to provide the service:</p>
+        <ul>
+            <li><strong>Account information</strong> — your email address when you register.</li>
+            <li><strong>Payment records</strong> — payment receipts and transaction references processed through Paystack. We do not store your card details. All payment data is handled directly by Paystack.</li>
+            <li><strong>Uploaded documents</strong> — the thesis or dissertation file you upload for formatting. This file is stored on our servers for up to 30 days after formatting, then permanently deleted.</li>
+            <li><strong>Usage data</strong> — basic records of which documents you have formatted, their status, and the citation style selected.</li>
+        </ul>
+    </div>
+
+    <div class="legal-section">
+        <h2>3. How We Use Your Information</h2>
+        <ul>
+            <li>To create and manage your account.</li>
+            <li>To process your document and return a formatted output.</li>
+            <li>To maintain a record of your past formatted documents within your account.</li>
+            <li>To respond to support requests and resolve formatting issues.</li>
+            <li>To send transactional emails related to your account or payments.</li>
+        </ul>
+        <div class="legal-highlight">
+            We do not use your uploaded thesis content to train any AI model. Your document is input only — it is processed and returned. Nothing is retained for training or analysis purposes.
+        </div>
+    </div>
+
+    <div class="legal-section">
+        <h2>4. Document Storage and Deletion</h2>
+        <p>Uploaded documents and their formatted outputs are stored on our servers for a maximum of <strong>30 days</strong> from the date of formatting. After 30 days, files are permanently deleted from our systems. You may also request earlier deletion by contacting us directly.</p>
+        <p>We store documents for this period solely to allow you to re-download your formatted file from the My Documents section of your account.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>5. Who We Share Your Data With</h2>
+        <p>We do not sell, rent or trade your personal data. The only third party we share data with is:</p>
+        <ul>
+            <li><strong>Paystack</strong> — our payment processor. When you purchase credits, your payment details are submitted directly to Paystack under their own privacy policy. We only receive a payment receipt and transaction reference.</li>
+        </ul>
+        <p>We do not share your documents or personal information with any other third party.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>6. Cookies and Tracking</h2>
+        <p>We use only essential session cookies required to keep you logged in and to secure your account. We do not use advertising cookies, tracking pixels, or third-party analytics at this time.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>7. Your Rights</h2>
+        <p>You have the right to:</p>
+        <ul>
+            <li>Request a copy of the personal data we hold about you.</li>
+            <li>Request deletion of your account and all associated data.</li>
+            <li>Request early deletion of uploaded documents before the 30-day period.</li>
+            <li>Correct any inaccurate account information.</li>
+        </ul>
+        <p>To exercise any of these rights, email us at <a href="mailto:Elishaobadahun@gmail.com" style="color:var(--blue);font-weight:500;">Elishaobadahun@gmail.com</a>.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>8. Data Security</h2>
+        <p>We take reasonable technical measures to protect your data, including encrypted connections (HTTPS) and secure server infrastructure. However, no internet transmission is 100% secure and we cannot guarantee absolute security.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>9. Children and Age</h2>
+        <p>ThesisFormat is open to users of all ages. However, if you are under 18, we recommend using the service with the knowledge of a parent or guardian, particularly when making payments.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>10. Changes to This Policy</h2>
+        <p>We may update this policy from time to time. When we do, we will update the date at the top of this page. Continued use of ThesisFormat after changes are posted constitutes acceptance of the updated policy.</p>
+    </div>
+
+    <div class="legal-contact">
+        <h3>Questions about your privacy?</h3>
+        <p>Contact us at <a href="mailto:Elishaobadahun@gmail.com">Elishaobadahun@gmail.com</a> and we will respond within 5 business days.</p>
+    </div>
+
+</div>
+{% endblock %}

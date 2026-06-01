@@ -1,0 +1,234 @@
+
+<!-- ════════════════════════════════════════════
+     TERMS OF SERVICE
+     Save as: templates/core/terms.html
+════════════════════════════════════════════ -->
+{% extends 'base.html' %}
+{% block title %}Terms of Service — ThesisFormat{% endblock %}
+
+{% block extra_css %}
+.legal-layout {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 64px 40px;
+}
+
+.legal-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.legal-header h1 {
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
+}
+
+.legal-header p { font-size: 14px; color: var(--muted); }
+
+.legal-section { margin-bottom: 40px; }
+
+.legal-section h2 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule-light);
+}
+
+.legal-section p {
+    font-size: 15px;
+    color: var(--ink-2);
+    line-height: 1.8;
+    margin-bottom: 12px;
+}
+
+.legal-section ul {
+    margin: 12px 0;
+    padding-left: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.legal-section ul li {
+    font-size: 15px;
+    color: var(--ink-2);
+    line-height: 1.7;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.legal-section ul li::before {
+    content: '—';
+    color: var(--muted);
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.legal-highlight {
+    background: var(--blue-light);
+    border: 1px solid var(--blue-mid);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    font-size: 14px;
+    color: var(--blue);
+    margin: 16px 0;
+    line-height: 1.7;
+}
+
+.legal-warning {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    font-size: 14px;
+    color: #92400e;
+    margin: 16px 0;
+    line-height: 1.7;
+}
+
+.legal-contact {
+    background: var(--off-white);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    padding: 28px 32px;
+    margin-top: 48px;
+}
+
+.legal-contact h3 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+}
+
+.legal-contact p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+.legal-contact a { color: var(--blue); font-weight: 500; }
+
+@media (max-width: 768px) {
+    .legal-layout { padding: 40px 20px; }
+    .legal-header h1 { font-size: 30px; }
+}
+{% endblock %}
+
+{% block content %}
+<div class="legal-layout">
+
+    <div class="legal-header">
+        <h1>Terms of Service</h1>
+        <p>Last updated: May 2026 &nbsp;·&nbsp; Applies to ThesisFormat (thesisformat.com)</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>1. Acceptance of Terms</h2>
+        <p>By creating an account or using ThesisFormat, you agree to be bound by these Terms of Service. If you do not agree, please do not use the service.</p>
+        <p>ThesisFormat is operated as an unregistered sole trader business based in Nigeria. These terms constitute a binding agreement between you and ThesisFormat.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>2. Description of Service</h2>
+        <p>ThesisFormat is an AI-assisted document formatting tool. You upload a thesis or dissertation in Word format (.docx), select an academic citation style, and receive a reformatted document as output.</p>
+        <p>The service is designed to assist with formatting only. It does not edit, proofread, write, or advise on the academic content of your document.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>3. User Responsibilities</h2>
+        <p>By using ThesisFormat you agree that:</p>
+        <ul>
+            <li>You are the legitimate owner of or have rights to the document you upload.</li>
+            <li>You will not upload documents containing illegal content, material that violates copyright, or content that belongs to another person without authorisation.</li>
+            <li>You understand that the formatted output is a starting point and must be reviewed and verified before submission to any institution.</li>
+            <li>You are solely responsible for checking the formatted document against your university's specific requirements before submitting it.</li>
+            <li>You will not attempt to reverse-engineer, scrape, or abuse the ThesisFormat platform.</li>
+        </ul>
+    </div>
+
+    <div class="legal-section">
+        <h2>4. Credits and Payments</h2>
+        <p>ThesisFormat operates on a credit system. You purchase document credits in advance and spend one credit per successfully formatted document.</p>
+        <ul>
+            <li>Credits are deducted only when formatting completes successfully.</li>
+            <li>If formatting fails, your credit is not deducted.</li>
+            <li>Credits do not expire.</li>
+            <li>Credits are non-transferable and tied to your account.</li>
+            <li>Payments are processed securely through Paystack. ThesisFormat does not store your card details.</li>
+        </ul>
+    </div>
+
+    <div class="legal-section">
+        <h2>5. Refund Policy</h2>
+        <p>Because credits are only deducted on successful formatting, refunds are not automatically available. If you experience a technical issue that causes repeated formatting failures, contact us at <a href="mailto:Elishaobadahun@gmail.com" style="color:var(--blue);font-weight:500;">Elishaobadahun@gmail.com</a> and we will work with you to resolve it.</p>
+        <div class="legal-highlight">
+            Refunds based on dissatisfaction with the formatting output are considered on a case-by-case basis. We are committed to helping you get a good result — contact us before requesting a refund and we will do our best to fix the issue first.
+        </div>
+        <p>No refunds are issued for credits that have already been used on a successfully completed formatting job.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>6. Intellectual Property and Document Ownership</h2>
+        <p>You retain full ownership of your uploaded document and the formatted output. ThesisFormat claims no ownership, rights or licence over your thesis, dissertation or any document you upload.</p>
+        <p>ThesisFormat is a tool — the intellectual property in your work remains entirely yours.</p>
+        <div class="legal-highlight">
+            Your uploaded documents are not used to train any AI model or shared with any third party for any purpose other than processing your formatting request.
+        </div>
+    </div>
+
+    <div class="legal-section">
+        <h2>7. Limitation of Liability</h2>
+        <div class="legal-warning">
+            ThesisFormat provides formatting assistance as a tool to support your work. It does not guarantee that any formatted output will meet your specific university's submission requirements, pass institutional review, or result in academic success.
+        </div>
+        <p>You are expected to review all formatted output carefully before submitting to your institution. ThesisFormat is not responsible for:</p>
+        <ul>
+            <li>Academic penalties, failed submissions, or rejection by an institution arising from the use of formatted output.</li>
+            <li>Any errors, omissions or formatting inconsistencies in the output document.</li>
+            <li>Loss of document content during processing, although we take every reasonable precaution to prevent this.</li>
+            <li>Downtime, interruptions or delays in the service.</li>
+        </ul>
+        <p>ThesisFormat's total liability to you for any claim arising from use of the service shall not exceed the amount you paid for the credits used in the relevant transaction.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>8. Document Storage and Deletion</h2>
+        <p>Uploaded and formatted documents are stored on our servers for a maximum of 30 days to allow you to re-download your output. After 30 days, all files are permanently deleted. You may request earlier deletion by contacting us.</p>
+        <p>ThesisFormat takes reasonable measures to protect stored documents but cannot guarantee absolute security of data stored on our servers.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>9. Account Termination</h2>
+        <p>You may delete your account at any time by contacting us. We reserve the right to suspend or terminate accounts that violate these terms, engage in abuse of the platform, or use the service for unlawful purposes.</p>
+        <p>Upon account deletion, your personal data and stored documents will be removed within 30 days.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>10. Changes to the Service and Terms</h2>
+        <p>We reserve the right to modify or discontinue the service at any time. We will provide reasonable notice of significant changes. Continued use of ThesisFormat after changes to these terms are posted constitutes acceptance of the revised terms.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>11. Governing Law</h2>
+        <p>These terms are governed by the laws of the Federal Republic of Nigeria. Any disputes arising from use of ThesisFormat shall first be attempted to be resolved amicably through direct communication. If unresolved, disputes shall be subject to the jurisdiction of Nigerian courts.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2>12. Contact</h2>
+        <p>For any questions, disputes, or concerns about these terms, contact us at <a href="mailto:Elishaobadahun@gmail.com" style="color:var(--blue);font-weight:500;">Elishaobadahun@gmail.com</a>. We aim to respond within 5 business days.</p>
+    </div>
+
+    <div class="legal-contact">
+        <h3>Questions about these terms?</h3>
+        <p>Email <a href="mailto:Elishaobadahun@gmail.com">Elishaobadahun@gmail.com</a> and we will respond within 5 business days.</p>
+    </div>
+
+</div>
+{% endblock %}

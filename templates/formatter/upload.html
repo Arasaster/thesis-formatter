@@ -1,0 +1,221 @@
+<!-- ════════════════════════════════════════════
+     formatter/upload.html
+════════════════════════════════════════════ -->
+<!-- Save as: templates/formatter/upload.html -->
+{% extends 'base.html' %}
+{% block title %}Format Document — ThesisFormat{% endblock %}
+
+{% block extra_css %}
+.upload-layout {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 56px 40px;
+}
+
+.upload-steps {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 48px;
+}
+
+.upload-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.upload-step.active { color: var(--blue); }
+
+.upload-step-num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.upload-step.active .upload-step-num {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: white;
+}
+
+.upload-step-line {
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+    min-width: 40px;
+}
+
+.upload-card {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    box-shadow: var(--shadow-sm);
+}
+
+.upload-section {
+    margin-bottom: 36px;
+    padding-bottom: 36px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.upload-section:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.upload-section-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 6px;
+}
+
+.upload-section-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 20px;
+}
+
+.style-select-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 0;
+}
+
+.style-option {
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+}
+
+.style-option:hover {
+    border-color: var(--blue);
+    background: var(--blue-light);
+}
+
+.style-option input[type="radio"] { display: none; }
+
+.style-option.selected,
+.style-option:has(input:checked) {
+    border-color: var(--blue);
+    background: var(--blue-light);
+}
+
+.style-opt-abbr {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--blue);
+    margin-bottom: 2px;
+}
+
+.style-opt-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+}
+
+.style-opt-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 1px;
+}
+
+.credit-notice {
+    background: var(--off-white);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+.credit-notice span { color: var(--muted); }
+.credit-notice strong { color: var(--ink); }
+{% endblock %}
+
+{% block content %}
+<div class="upload-layout">
+
+    <div class="upload-steps">
+        <div class="upload-step active">
+            <div class="upload-step-num">1</div>
+            Upload
+        </div>
+        <div class="upload-step-line"></div>
+        <div class="upload-step">
+            <div class="upload-step-num">2</div>
+            Processing
+        </div>
+        <div class="upload-step-line"></div>
+        <div class="upload-step">
+            <div class="upload-step-num">3</div>
+            Download
+        </div>
+    </div>
+
+    <div class="upload-card">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Step 1 -->
+            <div class="upload-section">
+                <div class="upload-section-title">Upload Your Thesis</div>
+                <div class="upload-section-sub">Word document (.docx). Any size, any structure.</div>
+                <input type="file" name="thesis" accept=".docx" required>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="upload-section">
+                <div class="upload-section-title">Select Citation Style</div>
+                <div class="upload-section-sub">Choose the formatting standard required by your university.</div>
+
+                <div class="style-select-grid">
+                    {% for value, label in style_choices %}
+                    <label class="style-option">
+                        <input type="radio" name="citation_style" value="{{ value }}" {% if forloop.first %}checked{% endif %}>
+                        <div class="style-opt-abbr">{{ value|upper }}</div>
+                        <div class="style-opt-name">{{ label }}</div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Step 3 — Confirm -->
+            <div class="upload-section">
+                <div class="upload-section-title">Confirm & Format</div>
+
+                <div class="credit-notice">
+                    <span>Credits remaining: <strong>{{ credits }}</strong></span>
+                    <span>This will use <strong>1 credit</strong></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-full">
+                    Format My Document →
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}

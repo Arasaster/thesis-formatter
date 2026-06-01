@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% block title %}Checkout — ThesisFormat{% endblock %}
+
+{% block extra_css %}
+.checkout-layout {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 64px 40px;
+}
+
+.checkout-card {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.checkout-header {
+    padding: 28px 32px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--off-white);
+}
+
+.checkout-header h2 {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+}
+
+.checkout-header p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.checkout-body { padding: 32px; }
+
+.order-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 14px;
+}
+
+.order-row:last-of-type { border-bottom: none; }
+.order-row span:first-child { color: var(--muted); }
+.order-row span:last-child { color: var(--ink); font-weight: 500; }
+
+.order-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0 24px;
+    border-top: 2px solid var(--rule);
+    margin-top: 8px;
+}
+
+.order-total span:first-child {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.order-total span:last-child {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.secure-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 16px;
+    justify-content: center;
+}
+{% endblock %}
+
+{% block content %}
+<div class="checkout-layout">
+
+    <div style="margin-bottom: 28px;">
+        <p class="eyebrow">Checkout</p>
+        <h1 class="heading-1">Complete your purchase</h1>
+    </div>
+
+    <div class="checkout-card">
+        <div class="checkout-header">
+            <h2>{{ package.name }}</h2>
+            <p>{{ package.credits }} document credit{{ package.credits|pluralize }}</p>
+        </div>
+
+        <div class="checkout-body">
+            <div class="order-row">
+                <span>Package</span>
+                <span>{{ package.name }}</span>
+            </div>
+            <div class="order-row">
+                <span>Credits</span>
+                <span>{{ package.credits }} document{{ package.credits|pluralize }}</span>
+            </div>
+            <div class="order-row">
+                <span>Account</span>
+                <span>{{ email }}</span>
+            </div>
+
+            <div class="order-total">
+                <span>Total</span>
+                <span>${{ package.price }}</span>
+            </div>
+
+            <!-- Paystack inline payment button -->
+            <button
+                onclick="payWithPaystack()"
+                class="btn btn-primary btn-lg btn-full"
+            >
+                Pay ${{ package.price }} Securely →
+            </button>
+
+            <div class="secure-note">
+                🔒 Secured by Paystack
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script>
+var finalNairaKobo = 0; // Will be set dynamically
+
+// 1. Run as soon as the page loads to handle currency detection and exchange rates
+document.addEventListener("DOMContentLoaded", function() {
+    var usdKoboAmount = Number('{{ amount_kobo }}');
+    var usdAmount = usdKoboAmount / 100;
+
+    // Fetch user's local currency based on their IP address
+    fetch('https://ipapi.co/json/')
+        .then(res => res.json())
+        .then(ipData => {
+            var userLocalCurrency = ipData.currency || 'USD'; // Fallback to USD
+
+            // Fetch live rates relative to USD
+            return fetch("https://open.er-api.com/v6/latest/USD")
+                .then(res => res.json())
+                .then(rateData => {
+                    var ngnRate = rateData.rates.NGN || 1500;
+                    var localRate = rateData.rates[userLocalCurrency] || 1;
+
+                    // Calculate amounts
+                    var localEquivalentPrice = usdAmount * localRate;
+                    finalNairaKobo = Math.round(usdKoboAmount * ngnRate);
+
+                    // Update UI text (e.g., "approx. 288.50 MYR / ₦103,500")
+                    var displayText = `Approx. ${localEquivalentPrice.toFixed(2)} ${userLocalCurrency} (Charged as ₦${(finalNairaKobo/100).toLocaleString()})`;
+                    document.getElementById("local-price-display").innerText = displayText;
+                });
+        })
+        .catch(err => {
+            console.error("Currency detection failed, defaulting to basic NGN fallback.", err);
+            // Fallback setup if APIs fail
+            finalNairaKobo = Math.round(usdKoboAmount * 1500);
+            document.getElementById("local-price-display").innerText = `Pay ₦${(finalNairaKobo/100).toLocaleString()}`;
+        });
+});
+
+// 2. Fire the Paystack modal when they click pay
+function payWithPaystack() {
+    if (finalNairaKobo === 0) {
+        alert("Please wait a moment while we calculate the exchange rate...");
+        return;
+    }
+
+    var handler = PaystackPop.setup({
+        key: '{{ public_key }}',
+        email: '{{ email }}',
+        amount: finalNairaKobo, // Always processed in NGN kobo
+        currency: 'NGN',         
+        ref: '{{ reference }}',
+        callback: function(response) {
+            window.location.href = '{% url "payments:verify" %}?reference=' + response.reference; 
+        },
+        onClose: function() {
+            alert('Payment cancelled.');
+        }
+    });
+    handler.openIframe();
+}
+</script>
+{% endblock %}

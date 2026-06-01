@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block title %}Result — ThesisFormat{% endblock %}
+
+{% block extra_css %}
+.result-layout {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 56px 40px;
+}
+
+.result-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 36px;
+    gap: 20px;
+}
+
+.result-header-left h1 {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 6px;
+}
+
+.result-header-left p {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.result-section {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.result-section-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--off-white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.result-section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.result-section-body {
+    padding: 24px;
+}
+
+.changes-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.changes-list li {
+    font-size: 14px;
+    color: var(--ink-2);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+}
+
+.changes-list li::before {
+    content: '✓';
+    color: var(--blue);
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.download-box {
+    background: var(--blue-light);
+    border: 1px solid var(--blue-mid);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    text-align: center;
+}
+
+.download-box h2 {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 6px;
+}
+
+.download-box p {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 24px;
+}
+{% endblock %}
+
+{% block content %}
+<div class="result-layout">
+
+    <div class="result-header">
+        <div class="result-header-left">
+            <h1>Formatting Complete ✓</h1>
+            <p>Your thesis has been formatted. Download the file below.</p>
+        </div>
+        <a href="{% url 'formatter:upload' %}" class="btn btn-ghost">Format Another →</a>
+    </div>
+
+    <!-- Changes summary -->
+    <div class="result-section">
+        <div class="result-section-header">
+            <span class="result-section-title">Changes Applied</span>
+            <span class="badge badge-blue">AI Formatted</span>
+        </div>
+        <div class="result-section-body">
+            <ul class="changes-list">
+                {% for line in doc.changes_summary.splitlines %}
+                    {% if line.strip %}
+                        <li>{{ line|cut:"- " }}</li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Download -->
+    <div class="download-box">
+        <h2>Your document is ready</h2>
+        <p>Open in Microsoft Word, right-click the Table of Contents and select <strong>Update Field</strong> to generate page numbers.</p>
+        <a href="{{ doc.formatted_file.url }}" download class="btn btn-primary btn-lg">
+            ↓ Download Formatted Thesis
+        </a>
+        <p style="margin-top:16px;margin-bottom:0;font-size:12px;">
+            Also saved in <a href="{% url 'documents:list' %}" class="text-blue">My Documents</a>
+        </p>
+    </div>
+
+</div>
+{% endblock %}

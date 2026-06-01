@@ -1,0 +1,122 @@
+<!-- ════════════════
+     accounts/logout.html
+     Save as: templates/account/logout.html
+════════════════ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Out — ThesisFormat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --white: #ffffff; --off-white: #f7f8fc; --rule: #e4e8f0;
+            --blue: #1a4fdb; --blue-hover: #1540b8; --blue-light: #eef2fd;
+            --blue-mid: #c5d3f8; --ink: #0d1117; --ink-2: #2c3347;
+            --muted: #7a859e;
+            --font-display: 'Cormorant Garamond', Georgia, serif;
+            --font-body: 'Outfit', sans-serif;
+            --radius-sm: 6px; --radius-lg: 16px;
+            --shadow: 0 4px 16px rgba(13,17,23,0.08);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font-body);
+            background: var(--off-white);
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .logout-card {
+            background: var(--white);
+            border: 1px solid var(--rule);
+            border-radius: var(--radius-lg);
+            padding: 52px 48px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        .logout-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--ink);
+            text-decoration: none;
+            margin-bottom: 36px;
+        }
+        .logout-logo-mark {
+            width: 28px; height: 28px;
+            background: var(--blue); border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .logout-logo-mark svg { width: 14px; height: 14px; fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; }
+        .logout-icon {
+            width: 64px; height: 64px;
+            background: var(--blue-light);
+            border: 1px solid var(--blue-mid);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 24px;
+        }
+        .logout-card h1 {
+            font-family: var(--font-display);
+            font-size: 28px; font-weight: 500; color: var(--ink);
+            margin-bottom: 8px;
+        }
+        .logout-card p {
+            font-size: 14px; color: var(--muted);
+            margin-bottom: 32px; line-height: 1.6;
+        }
+        .logout-actions { display: flex; flex-direction: column; gap: 10px; }
+        .btn-primary {
+            background: var(--blue); color: white; border: none;
+            padding: 12px 20px; font-size: 14px; font-family: var(--font-body);
+            font-weight: 600; border-radius: var(--radius-sm); cursor: pointer;
+            transition: all 0.15s; box-shadow: 0 2px 8px rgba(26,79,219,0.25);
+            width: 100%;
+        }
+        .btn-primary:hover { background: var(--blue-hover); }
+        .btn-ghost {
+            background: none; border: 1px solid var(--rule); color: var(--ink-2);
+            padding: 12px 20px; font-size: 14px; font-family: var(--font-body);
+            font-weight: 500; border-radius: var(--radius-sm); cursor: pointer;
+            transition: all 0.15s; text-decoration: none; display: block;
+        }
+        .btn-ghost:hover { border-color: var(--blue-mid); color: var(--blue); background: var(--blue-light); }
+    </style>
+</head>
+<body>
+    <div class="logout-card">
+
+        <a href="/" class="logout-logo">
+            <div class="logout-logo-mark">
+                <svg viewBox="0 0 14 14"><path d="M2 4h10M2 7h7M2 10h9" stroke-linecap="round"/></svg>
+            </div>
+            ThesisFormat
+        </a>
+
+        <div class="logout-icon">👋</div>
+
+        <h1>Log out?</h1>
+        <p>You're signed in as <strong>{{ user.email }}</strong>.<br>Are you sure you want to log out?</p>
+
+        <div class="logout-actions">
+            <form method="POST" action="{% url 'account_logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn-primary">Yes, Log Out</button>
+            </form>
+            <a href="{% url 'dashboard:home' %}" class="btn-ghost">Cancel — Go to Dashboard</a>
+        </div>
+
+    </div>
+</body>
+</html>

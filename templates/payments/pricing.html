@@ -1,0 +1,143 @@
+<!-- ════════════════════════════════════════════
+     payments/pricing.html
+════════════════════════════════════════════ -->
+<!-- Save as: templates/payments/pricing.html -->
+{% extends 'base.html' %}
+{% block title %}Pricing — ThesisFormat{% endblock %}
+
+{% block extra_css %}
+.pricing-layout {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 72px 40px;
+    text-align: center;
+}
+
+.pricing-layout .heading-1 { margin-bottom: 12px; }
+.pricing-layout .lead { margin: 0 auto 56px; }
+
+.p-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    text-align: left;
+}
+
+.p-card {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    padding: 36px 28px;
+    background: var(--white);
+    transition: all 0.2s;
+}
+
+.p-card:hover { box-shadow: var(--shadow); }
+
+.p-card.featured {
+    border-color: var(--blue);
+    background: var(--blue-light);
+    position: relative;
+}
+
+.p-card.featured::before {
+    content: 'Most Popular';
+    position: absolute;
+    top: -11px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--blue);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 16px;
+    border-radius: 100px;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+}
+
+.p-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+}
+
+.p-price {
+    font-family: var(--font-display);
+    font-size: 52px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+    margin: 16px 0 4px;
+    letter-spacing: -0.02em;
+}
+
+.p-price sup { font-size: 22px; vertical-align: super; font-weight: 500; }
+.p-desc { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+
+.p-features {
+    list-style: none;
+    margin-bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.p-features li {
+    font-size: 13px;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.p-features li::before {
+    content: '✓';
+    color: var(--blue);
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+{% endblock %}
+
+{% block content %}
+<div class="pricing-layout">
+
+    <p class="eyebrow">Pricing</p>
+    <h1 class="heading-1">Pay once. Download instantly.</h1>
+    <p class="lead">No subscriptions. No monthly fees. Buy credits when you need them.</p>
+
+    <div class="p-grid">
+        {% for package in packages %}
+        <div class="p-card {% if forloop.counter == 2 %}featured{% endif %}">
+            <div class="p-name">{{ package.name }}</div>
+            <div class="p-price"><sup>$</sup>{{ package.price|floatformat:0 }}</div>
+            <div class="p-desc">{{ package.credits }} document credit{{ package.credits|pluralize }}</div>
+            <ul class="p-features">
+                <li>{{ package.credits }} thesis formatted</li>
+                <li>All citation styles</li>
+                <li>Full .docx download</li>
+                <li>TOC + page numbers</li>
+                {% if package.credits >= 3 %}<li>Priority processing</li>{% endif %}
+                {% if package.credits >= 10 %}<li>Share with colleagues</li>{% endif %}
+            </ul>
+            {% if user.is_authenticated %}
+                <form method="POST" action="{% url 'payments:checkout' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="package_id" value="{{ package.id }}">
+                    <button type="submit" class="btn {% if forloop.counter == 2 %}btn-primary{% else %}btn-ghost{% endif %} btn-full">
+                        Get Started {% if forloop.counter == 2 %}→{% endif %}
+                    </button>
+                </form>
+            {% else %}
+                <a href="{% url 'account_signup' %}" class="btn {% if forloop.counter == 2 %}btn-primary{% else %}btn-ghost{% endif %} btn-full">
+                    Sign Up to Buy {% if forloop.counter == 2 %}→{% endif %}
+                </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

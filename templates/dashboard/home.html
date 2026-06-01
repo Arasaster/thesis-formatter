@@ -1,0 +1,346 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — ThesisFormat{% endblock %}
+
+{% block extra_css %}
+.dash-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: calc(100vh - 64px);
+}
+
+.dash-sidebar {
+    border-right: 1px solid var(--rule);
+    padding: 32px 0;
+    background: var(--white);
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+    overflow-y: auto;
+}
+
+.dash-sidebar-inner { padding: 0 16px; }
+
+.sidebar-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 12px;
+    margin-bottom: 6px;
+    margin-top: 24px;
+}
+
+.sidebar-section-label:first-child { margin-top: 0; }
+
+.sidebar-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 400;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+}
+
+.sidebar-nav-link:hover {
+    background: var(--off-white);
+    color: var(--ink);
+}
+
+.sidebar-nav-link.active {
+    background: var(--blue-light);
+    color: var(--blue);
+    font-weight: 500;
+}
+
+.sidebar-nav-icon {
+    width: 16px;
+    text-align: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.dash-main { padding: 40px; background: var(--off-white); }
+
+/* Welcome banner */
+.welcome-banner {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    padding: 32px 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+}
+
+.welcome-banner::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--blue), var(--blue-mid));
+}
+
+.welcome-text h2 {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+}
+
+.welcome-text p {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+/* Stats row */
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+}
+
+.stat-card-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+}
+
+.stat-card-value {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.stat-card-sub {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* Next steps */
+.next-steps {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 28px;
+}
+
+.next-steps-header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.next-steps-header h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.next-step-item {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: background 0.15s;
+}
+
+.next-step-item:last-child { border-bottom: none; }
+.next-step-item:hover { background: var(--off-white); }
+
+.step-num-circle {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--blue-light);
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.step-num-circle.done {
+    background: #edfbf3;
+    color: #15803d;
+}
+
+.next-step-text h4 {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 2px;
+}
+
+.next-step-text p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.next-step-action { margin-left: auto; flex-shrink: 0; }
+{% endblock %}
+
+{% block content %}
+<div class="dash-layout">
+
+    <!-- Sidebar -->
+    <aside class="dash-sidebar">
+        <div class="dash-sidebar-inner">
+
+            <div class="sidebar-section-label">Menu</div>
+            <a href="{% url 'dashboard:home' %}" class="sidebar-nav-link active">
+                <span class="sidebar-nav-icon">⊞</span> Dashboard
+            </a>
+            <a href="{% url 'formatter:upload' %}" class="sidebar-nav-link">
+                <span class="sidebar-nav-icon">↑</span> Format Document
+            </a>
+            <a href="{% url 'documents:list' %}" class="sidebar-nav-link">
+                <span class="sidebar-nav-icon">☰</span> My Documents
+            </a>
+
+            <div class="sidebar-section-label">Account</div>
+            <a href="{% url 'payments:pricing' %}" class="sidebar-nav-link">
+                <span class="sidebar-nav-icon">◈</span> Buy Credits
+            </a>
+            <a href="{% url 'account_logout' %}" class="sidebar-nav-link">
+                <span class="sidebar-nav-icon">→</span> Log Out
+            </a>
+
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="dash-main">
+
+        <!-- Welcome -->
+        <div class="welcome-banner">
+            <div class="welcome-text">
+                <h2>Welcome back, {{ user.email }}</h2>
+                <p>Ready to format your next document?</p>
+            </div>
+            <a href="{% url 'formatter:upload' %}" class="btn btn-primary">
+                Format Document →
+            </a>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-card-label">Credits Remaining</div>
+                <div class="stat-card-value">{{ credits }}</div>
+                <div class="stat-card-sub">
+                    {% if credits == 0 %}
+                        <a href="{% url 'payments:pricing' %}" class="text-blue">Buy credits →</a>
+                    {% else %}
+                        Available to use
+                    {% endif %}
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-label">Documents Formatted</div>
+                <div class="stat-card-value">{{ doc_count|default:"0" }}</div>
+                <div class="stat-card-sub">All time</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-label">Time Saved</div>
+                <div class="stat-card-value">{{ time_saved|default:"0" }}h</div>
+                <div class="stat-card-sub">vs manual formatting</div>
+            </div>
+        </div>
+
+        <!-- Next steps -->
+        {% if credits == 0 %}
+        <div class="next-steps">
+            <div class="next-steps-header">
+                <h3>Get Started</h3>
+                <span class="badge badge-blue">3 steps</span>
+            </div>
+
+            <div class="next-step-item">
+                <div class="step-num-circle done">✓</div>
+                <div class="next-step-text">
+                    <h4>Create your account</h4>
+                    <p>You're signed in and ready to go.</p>
+                </div>
+            </div>
+
+            <div class="next-step-item">
+                <div class="step-num-circle">2</div>
+                <div class="next-step-text">
+                    <h4>Buy credits</h4>
+                    <p>Purchase document credits to start formatting.</p>
+                </div>
+                <div class="next-step-action">
+                    <a href="{% url 'payments:pricing' %}" class="btn btn-primary">Buy Credits →</a>
+                </div>
+            </div>
+
+            <div class="next-step-item">
+                <div class="step-num-circle" style="opacity:0.4;">3</div>
+                <div class="next-step-text" style="opacity:0.5;">
+                    <h4>Upload and format your thesis</h4>
+                    <p>Upload your .docx file and choose a citation style.</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Quick action -->
+        {% if credits > 0 %}
+        <div class="next-steps">
+            <div class="next-steps-header">
+                <h3>Quick Actions</h3>
+            </div>
+            <div class="next-step-item">
+                <div class="step-num-circle">📄</div>
+                <div class="next-step-text">
+                    <h4>Format a new document</h4>
+                    <p>Upload your thesis and select a citation style.</p>
+                </div>
+                <div class="next-step-action">
+                    <a href="{% url 'formatter:upload' %}" class="btn btn-primary">Upload →</a>
+                </div>
+            </div>
+            <div class="next-step-item">
+                <div class="step-num-circle">☰</div>
+                <div class="next-step-text">
+                    <h4>View past documents</h4>
+                    <p>Download any previously formatted thesis.</p>
+                </div>
+                <div class="next-step-action">
+                    <a href="{% url 'documents:list' %}" class="btn btn-ghost">View →</a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </main>
+</div>
+{% endblock %}
