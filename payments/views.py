@@ -8,7 +8,7 @@ import requests
 import uuid
 
 def pricing(request):
-    packages = CreditPackage.objects.all()
+    packages = CreditPackage.objects.all().order_by('price')
     return render(request, 'payments/pricing.html', {
         'packages': packages
     })
