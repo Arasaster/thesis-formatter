@@ -16,7 +16,7 @@ class CreditPackage(models.Model):
 
 class UserCredit(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    credits = models.IntegerField(default=0)
+    credits = models.IntegerField(default=1)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
