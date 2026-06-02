@@ -99,6 +99,29 @@
     font-size: 12px;
     flex-shrink: 0;
 }
+@media (max-width: 768px) {
+    .pricing-layout {
+        padding: 48px 20px;
+    }
+
+    .p-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .p-card.featured {
+        order: -1;
+    }
+
+    .p-card {
+        padding: 28px 20px;
+    }
+
+    .p-price {
+        font-size: 44px;
+    }
+}
+
 {% endblock %}
 
 {% block content %}
