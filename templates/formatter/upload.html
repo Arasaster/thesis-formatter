@@ -103,6 +103,7 @@
     cursor: pointer;
     transition: all 0.15s;
     text-align: left;
+    min-width: 0; /* stops grid children from forcing horizontal overflow */
 }
 
 .style-option:hover {
@@ -130,6 +131,7 @@
     font-size: 12px;
     font-weight: 500;
     color: var(--ink);
+    overflow-wrap: break-word;
 }
 
 .style-opt-sub {
@@ -152,37 +154,114 @@
 
 .credit-notice span { color: var(--muted); }
 .credit-notice strong { color: var(--ink); }
+
+/* --- progress bar --- */
+.progress-track {
+    width: 100%;
+    height: 6px;
+    background: var(--rule);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 10px;
+    display: none;
+}
+.progress-track.active { display: block; }
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--blue);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+}
+.progress-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    display: none;
+}
+.progress-label.active { display: block; }
+
+/* --- button loading state --- */
+.btn-primary.is-loading {
+    opacity: 0.85;
+    cursor: not-allowed;
+    pointer-events: none;
+    position: relative;
+}
+.btn-spinner {
+    display: none;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    margin-right: 8px;
+    animation: spin 0.7s linear infinite;
+}
+.is-loading .btn-spinner { display: inline-block; }
+.is-loading .btn-label-default { display: none; }
+.btn-label-loading { display: none; }
+.is-loading .btn-label-loading { display: inline; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* --- mobile responsiveness --- */
+@media (max-width: 480px) {
+    .upload-layout {
+        padding: 32px 16px;
+    }
+    .upload-card {
+        padding: 24px 20px;
+    }
+    .style-select-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+    .style-option {
+        padding: 10px;
+    }
+    .style-opt-abbr { font-size: 18px; }
+    .style-opt-name { font-size: 11px; }
+    .upload-steps {
+        margin-bottom: 32px;
+    }
+    .upload-step {
+        font-size: 11px;
+        gap: 6px;
+    }
+    .upload-step-line {
+        min-width: 20px;
+    }
+}
 {% endblock %}
 
 {% block content %}
 <div class="upload-layout">
 
-    <div class="upload-steps">
-        <div class="upload-step active">
+    <div class="upload-steps" id="uploadSteps">
+        <div class="upload-step active" data-step="1">
             <div class="upload-step-num">1</div>
             Upload
         </div>
         <div class="upload-step-line"></div>
-        <div class="upload-step">
+        <div class="upload-step" data-step="2">
             <div class="upload-step-num">2</div>
             Processing
         </div>
         <div class="upload-step-line"></div>
-        <div class="upload-step">
+        <div class="upload-step" data-step="3">
             <div class="upload-step-num">3</div>
             Download
         </div>
     </div>
 
     <div class="upload-card">
-        <form method="POST" enctype="multipart/form-data">
+        <form method="POST" enctype="multipart/form-data" id="formatForm">
             {% csrf_token %}
 
             <!-- Step 1 -->
             <div class="upload-section">
                 <div class="upload-section-title">Upload Your Thesis</div>
                 <div class="upload-section-sub">Word document (.docx). Any size, any structure.</div>
-                <input type="file" name="thesis" accept=".docx" required>
+                <input type="file" name="thesis" accept=".docx" required id="thesisFile">
             </div>
 
             <!-- Step 2 -->
@@ -210,12 +289,96 @@
                     <span>This will use <strong>1 credit</strong></span>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-lg btn-full">
-                    Format My Document →
+                <button type="submit" class="btn btn-primary btn-lg btn-full" id="formatBtn">
+                    <span class="btn-spinner"></span>
+                    <span class="btn-label-default">Format My Document →</span>
+                    <span class="btn-label-loading">Formatting…</span>
                 </button>
+
+                <div class="progress-track" id="progressTrack">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-label" id="progressLabel">Uploading…</div>
             </div>
 
         </form>
     </div>
 </div>
+
+<script>
+document.getElementById('formatForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const form = e.target;
+    const btn = document.getElementById('formatBtn');
+    const track = document.getElementById('progressTrack');
+    const fill = document.getElementById('progressFill');
+    const label = document.getElementById('progressLabel');
+    const steps = document.querySelectorAll('.upload-step');
+
+    btn.classList.add('is-loading');
+    track.classList.add('active');
+    label.classList.add('active');
+    label.textContent = 'Uploading…';
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', form.action || window.location.href, true);
+    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+    // Upload phase — real progress from the browser
+    xhr.upload.addEventListener('progress', function (evt) {
+        if (evt.lengthComputable) {
+            const pct = Math.round((evt.loaded / evt.total) * 90); // cap at 90 for upload
+            fill.style.width = pct + '%';
+            if (pct >= 90) {
+                label.textContent = 'Formatting your document…';
+                steps[1].classList.add('active');
+            }
+        }
+    });
+
+    // Once upload finishes, the server is processing — simulate a slow creep to 95%
+    let processingInterval;
+    xhr.upload.addEventListener('load', function () {
+        let simulated = 90;
+        processingInterval = setInterval(function () {
+            if (simulated < 95) {
+                simulated += 1;
+                fill.style.width = simulated + '%';
+            }
+        }, 400);
+    });
+
+    xhr.onload = function () {
+        clearInterval(processingInterval);
+        if (xhr.status >= 200 && xhr.status < 300) {
+            fill.style.width = '100%';
+            label.textContent = 'Done';
+            steps[2].classList.add('active');
+
+            let data;
+            try { data = JSON.parse(xhr.responseText); } catch (err) { data = null; }
+
+            if (data && data.redirect_url) {
+                window.location.href = data.redirect_url;
+            } else {
+                // fallback: server didn't return JSON — reload as normal
+                window.location.reload();
+            }
+        } else {
+            btn.classList.remove('is-loading');
+            label.textContent = 'Something went wrong — try again.';
+            fill.style.width = '0%';
+        }
+    };
+
+    xhr.onerror = function () {
+        clearInterval(processingInterval);
+        btn.classList.remove('is-loading');
+        label.textContent = 'Upload failed — check your connection.';
+    };
+
+    xhr.send(new FormData(form));
+});
+</script>
 {% endblock %}

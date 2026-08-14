@@ -1,16 +1,18 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.conf import settings
+from httpx import request
 from .models import Document
 from payments.models import UserCredit
 from openai import OpenAI
 import json
 import os
 from docx import Document as DocxDocument
-from docx.shared import Pt, Inches
+from docx.shared import Pt, Inches, Emu, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
+import io
 
 
 # ═══════════════════════════════════════════════════════════
@@ -147,6 +149,25 @@ def read_docx_structure(file_path):
         if tag == 'p':
             for p in doc.paragraphs:
                 if p._element is block:
+                    # Capture any embedded images in this paragraph BEFORE the
+                    # text, so figures aren't silently dropped from the rebuild.
+                    blips = block.findall('.//' + qn('a:blip'))
+                    for blip in blips:
+                        rId = blip.get(qn('r:embed'))
+                        if not rId:
+                            continue
+                        try:
+                            image_part = doc.part.related_parts[rId]
+                        except KeyError:
+                            continue
+                        extent = block.find('.//' + qn('wp:extent'))
+                        elements.append({
+                            'type': 'image',
+                            'image_bytes': image_part.blob,
+                            'content_type': getattr(image_part, 'content_type', ''),
+                            'width_emu': int(extent.get('cx')) if extent is not None else None,
+                            'height_emu': int(extent.get('cy')) if extent is not None else None,
+                        })
                     if p.text.strip():
                         elements.append({
                             'type': 'paragraph',
@@ -457,6 +478,32 @@ def build_formatted_docx(metadata, original_elements, style_key, output_path):
         sep.paragraph_format.space_before = Pt(12)
         sep.paragraph_format.space_after = Pt(12)
 
+    # ── Write image (figure) ──
+    skipped_images = []
+
+    def write_image(el):
+        image_bytes = el.get('image_bytes')
+        if not image_bytes:
+            return
+        max_width = Inches(6.0)  # fits inside 1" margins on Letter/A4
+        width = None
+        width_emu = el.get('width_emu')
+        if width_emu:
+            emu_width = Emu(width_emu)
+            width = emu_width if emu_width < max_width else max_width
+        try:
+            stream = io.BytesIO(image_bytes)
+            if width:
+                pic_para = doc.add_picture(stream, width=width)
+            else:
+                pic_para = doc.add_picture(stream, width=max_width)
+        except Exception:
+            # Formats python-docx/Pillow can't read (e.g. legacy .wmf/.emf)
+            # are skipped rather than aborting the whole document.
+            skipped_images.append(el.get('content_type', 'unknown format'))
+            return
+        doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+
     # ── Write TOC ──
     def write_heading(text, level=1):
         para = doc.add_heading(text, level=level)
@@ -465,6 +512,7 @@ def build_formatted_docx(metadata, original_elements, style_key, output_path):
             run.font.size = Pt(rules.get(f'heading{level}', {}).get('font_size', font_size))
             run.bold = rules.get(f'heading{level}', {}).get('bold', True)
             run.italic = rules.get(f'heading{level}', {}).get('italic', False)
+            run.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
         para.alignment = ALIGN_MAP.get(
             rules.get(f'heading{level}', {}).get('alignment', 'left'),
             WD_ALIGN_PARAGRAPH.LEFT
@@ -477,32 +525,35 @@ def build_formatted_docx(metadata, original_elements, style_key, output_path):
         write_heading('TABLE OF CONTENTS', level=1)
 
         para = doc.add_paragraph()
-        run = para.add_run()
 
+        run_begin = para.add_run()
         fldChar_begin = OxmlElement('w:fldChar')
         fldChar_begin.set(qn('w:fldCharType'), 'begin')
         fldChar_begin.set(qn('w:dirty'), 'true')
+        run_begin._r.append(fldChar_begin)
 
+        run_instr = para.add_run()
         instrText = OxmlElement('w:instrText')
         instrText.set(qn('xml:space'), 'preserve')
         instrText.text = ' TOC \\o "1-3" \\h \\z \\u '
+        run_instr._r.append(instrText)
 
+        run_sep = para.add_run()
         fldChar_sep = OxmlElement('w:fldChar')
         fldChar_sep.set(qn('w:fldCharType'), 'separate')
+        run_sep._r.append(fldChar_sep)
 
-        placeholder = OxmlElement('w:r')
-        placeholder_text = OxmlElement('w:t')
-        placeholder_text.text = 'Right-click and select Update Field to generate TOC'
-        placeholder.append(placeholder_text)
+        # Placeholder text is its own normal run (a run cannot contain a run) —
+        # this is what actually shows up until the reader updates the field.
+        run_placeholder = para.add_run('Right-click and select Update Field to generate TOC')
+        run_placeholder.font.name = font_name
+        run_placeholder.font.size = Pt(font_size)
+        run_placeholder.italic = True
 
+        run_end = para.add_run()
         fldChar_end = OxmlElement('w:fldChar')
         fldChar_end.set(qn('w:fldCharType'), 'end')
-
-        run._r.append(fldChar_begin)
-        run._r.append(instrText)
-        run._r.append(fldChar_sep)
-        run._r.append(placeholder)
-        run._r.append(fldChar_end)
+        run_end._r.append(fldChar_end)
 
     # ════════════════════════════════════════
     # PRE-SCAN — split front matter from body
@@ -584,6 +635,10 @@ def build_formatted_docx(metadata, original_elements, style_key, output_path):
             write_table(el['data'], table_counter_fm)
             prev_was_table_fm = True
             continue
+        if el['type'] == 'image':
+            write_image(el)
+            prev_was_table_fm = False
+            continue
         prev_was_table_fm = False
         text = el.get('text', '')
         style = el.get('style', '')
@@ -619,6 +674,10 @@ def build_formatted_docx(metadata, original_elements, style_key, output_path):
                 doc.add_paragraph().paragraph_format.space_after = Pt(24)
             write_table(el['data'], table_counter)
             prev_was_table = True
+            continue
+        if el['type'] == 'image':
+            write_image(el)
+            prev_was_table = False
             continue
         prev_was_table = False
         text = el.get('text', '')
@@ -657,6 +716,7 @@ def build_formatted_docx(metadata, original_elements, style_key, output_path):
     # ════════════════════════════════════════
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     doc.save(output_path)
+    return skipped_images
 
 # ═══════════════════════════════════════════════════════════
 # VIEWS
@@ -678,6 +738,15 @@ def upload(request):
             university=citation_style,
             status='uploaded'
         )
+
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            from django.http import JsonResponse
+            from django.urls import reverse
+            return JsonResponse({
+                'status': 'success',
+                'redirect_url': reverse('formatter:processing', kwargs={'doc_id': doc.id})
+            })
+
         return redirect('formatter:processing', doc_id=doc.id)
 
     return render(request, 'formatter/upload.html', {
@@ -705,10 +774,17 @@ def processing(request, doc_id):
 
             # Build formatted document with hardcoded rules
             output_path = os.path.join(settings.MEDIA_ROOT, f'formatted/doc_{doc.id}_formatted.docx')
-            build_formatted_docx(metadata, original_elements, style_key, output_path)
+            skipped_images = build_formatted_docx(metadata, original_elements, style_key, output_path)
 
             doc.formatted_file = f'formatted/doc_{doc.id}_formatted.docx'
-            doc.changes_summary = metadata.get('changes_summary', 'Document formatted successfully.')
+            summary = metadata.get('changes_summary', 'Document formatted successfully.')
+            if skipped_images:
+                summary += (
+                    f" Note: {len(skipped_images)} embedded image(s) could not be "
+                    f"converted (unsupported format) and were left out — please "
+                    f"re-insert these manually if needed."
+                )
+            doc.changes_summary = summary
             doc.status = 'completed'
             doc.save()
 

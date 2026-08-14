@@ -15,7 +15,6 @@ Django==6.0.5
 django-allauth==65.17.0
 djangorestframework==3.17.1
 docstring_parser==0.18.0
-docx==0.2.4
 filelock==3.29.0
 gunicorn==21.2.0
 h11==0.16.0
