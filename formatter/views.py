@@ -200,6 +200,7 @@ def read_docx_structure(file_path):
 def get_heading_level(style_name, text):
     style_lower = style_name.lower()
     text_lower = text.lower().strip()
+    stripped = text.strip()
 
     if 'heading 1' in style_lower:
         return 1
@@ -212,16 +213,27 @@ def get_heading_level(style_name, text):
     elif 'title' in style_lower:
         return 1
 
-    # Detect by content for unstyled documents
-    if len(text) < 80:
+    import re
+    # Manually-typed TOC lines ("Chapter One....3") are never real headings
+    if re.search(r'\.{2,}\s*[ivxlc\d]+\s*$', stripped, re.IGNORECASE):
+        return 0
+
+    # A real heading is short and doesn't end like a sentence.
+    # "Chapter Five presents the summary of findings..." must NOT qualify —
+    # it's a sentence that happens to contain "conclusion", not a heading.
+    looks_like_heading = (
+        len(stripped) < 80
+        and len(stripped.split()) <= 8
+        and not stripped.endswith(('.', '!', '?', ','))
+    )
+
+    if looks_like_heading:
         if any(kw in text_lower for kw in CHAPTER_KEYWORDS + FRONT_MATTER_KEYWORDS + REFERENCE_KEYWORDS + APPENDIX_KEYWORDS):
             return 1
-        # Numbered subsections like 1.1 or 2.3.1
-        import re
-        if re.match(r'^\d+\.\d+', text):
-            return 2
-        if re.match(r'^\d+\.\d+\.\d+', text):
+        if re.match(r'^\d+\.\d+\.\d+', stripped):
             return 3
+        if re.match(r'^\d+\.\d+', stripped):
+            return 2
 
     return 0
 
@@ -685,19 +697,24 @@ def build_formatted_docx(metadata, original_elements, style_key, output_path):
         text_lower = text.lower().strip()
         level = get_heading_level(style, text)
 
-        is_reference_heading = any(kw in text_lower for kw in REFERENCE_KEYWORDS) and level == 1
-        is_appendix_heading  = any(kw in text_lower for kw in APPENDIX_KEYWORDS)  and level == 1
+        prev_level = level if level > 0 else 0
+
+        is_reference_heading = any(kw in text_lower for kw in REFERENCE_KEYWORDS) and level == 1 and chapter_count > 0
+        is_appendix_heading  = any(kw in text_lower for kw in APPENDIX_KEYWORDS)  and level == 1 and chapter_count > 0
         is_chapter_heading   = level == 1 and not is_reference_heading and not is_appendix_heading
 
         if is_reference_heading:
-            in_references = True
-            doc.add_page_break()
-        elif is_appendix_heading:
-            doc.add_page_break()
-        elif is_chapter_heading:
-            if chapter_count > 0:
+            if prev_level == 0:
                 doc.add_page_break()
-            chapter_count += 1
+            in_references = True
+        elif is_appendix_heading:
+            if prev_level == 0:
+                doc.add_page_break()
+        elif is_chapter_heading:
+            if prev_level == 0:
+                if chapter_count > 0:
+                    doc.add_page_break()
+                chapter_count += 1
 
         if level == 1:
             write_heading(text, 1)
