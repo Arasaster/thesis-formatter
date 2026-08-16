@@ -190,9 +190,19 @@ LOGOUT_REDIRECT_URL = '/'
 
 STORAGES = {
     "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "BACKEND": "storages.backends.s3.S3Storage",
     },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+
+AWS_ACCESS_KEY_ID = os.environ.get("B2_KEY_ID")
+AWS_SECRET_ACCESS_KEY = os.environ.get("B2_APPLICATION_KEY")
+AWS_STORAGE_BUCKET_NAME = os.environ.get("B2_BUCKET_NAME")
+AWS_S3_ENDPOINT_URL = f"https://{os.environ.get('B2_ENDPOINT')}"
+AWS_S3_ADDRESSING_STYLE = "virtual"
+AWS_DEFAULT_ACL = None
+AWS_S3_FILE_OVERWRITE = False
+AWS_QUERYSTRING_AUTH = True
+AWS_S3_SIGNATURE_VERSION = "s3v4"
