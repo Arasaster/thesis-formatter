@@ -139,8 +139,8 @@ def get_ai_client():
 # Reads every element — paragraphs AND tables
 # ═══════════════════════════════════════════════════════════
 
-def read_docx_structure(file_path):
-    doc = DocxDocument(file_path)
+def read_docx_structure(file_obj):
+    doc = DocxDocument(file_obj)
     elements = []
 
     for block in doc.element.body:
@@ -781,7 +781,8 @@ def processing(request, doc_id):
             doc.save()
 
             # Read full thesis — no size limit
-            original_elements = read_docx_structure(doc.original_file.path)
+            with doc.original_file.open('rb') as f:
+                original_elements = read_docx_structure(f)
 
             # AI detects only metadata
             metadata = detect_document_metadata(original_elements)
@@ -790,10 +791,15 @@ def processing(request, doc_id):
             style_key = doc.university or 'apa'
 
             # Build formatted document with hardcoded rules
-            output_path = os.path.join(settings.MEDIA_ROOT, f'formatted/doc_{doc.id}_formatted.docx')
-            skipped_images = build_formatted_docx(metadata, original_elements, style_key, output_path)
+            import tempfile
+            from django.core.files.base import ContentFile
 
-            doc.formatted_file = f'formatted/doc_{doc.id}_formatted.docx'
+            tmp_path = os.path.join(tempfile.gettempdir(), f'doc_{doc.id}_formatted.docx')
+            skipped_images = build_formatted_docx(metadata, original_elements, style_key, tmp_path)
+
+            with open(tmp_path, 'rb') as f:
+                doc.formatted_file.save(f'doc_{doc.id}_formatted.docx', ContentFile(f.read()), save=False)
+            os.remove(tmp_path)
             summary = metadata.get('changes_summary', 'Document formatted successfully.')
             if skipped_images:
                 summary += (
