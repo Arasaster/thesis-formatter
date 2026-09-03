@@ -1,18 +1,23 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.conf import settings
-from httpx import request
 from .models import Document
 from payments.models import UserCredit
 from openai import OpenAI
 import json
 import os
+import re
+import io
+import tempfile
+import traceback
 from docx import Document as DocxDocument
 from docx.shared import Pt, Inches, Emu, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
-import io
+from django.core.files.base import ContentFile
+from django.http import JsonResponse
+from django.urls import reverse
 
 
 # ═══════════════════════════════════════════════════════════
@@ -213,7 +218,6 @@ def get_heading_level(style_name, text):
     elif 'title' in style_lower:
         return 1
 
-    import re
     # Manually-typed TOC lines ("Chapter One....3") are never real headings
     if re.search(r'\.{2,}\s*[ivxlc\d]+\s*$', stripped, re.IGNORECASE):
         return 0
@@ -236,6 +240,39 @@ def get_heading_level(style_name, text):
             return 2
 
     return 0
+
+
+# ═══════════════════════════════════════════════════════════
+# FRONT-MATTER JUNK FILTER
+# Catches leftover title-page / fake-TOC lines from the original
+# document so they don't get duplicated as unstyled paragraphs.
+# ═══════════════════════════════════════════════════════════
+
+def is_junk_frontmatter_line(text, cover):
+    stripped = text.strip()
+    lower = stripped.lower()
+
+    if re.search(r'\.{2,}\s*[ivxlc\d]+\s*$', stripped, re.IGNORECASE):
+        return True
+    if lower == 'table of contents':
+        return True
+    if lower in REFERENCE_KEYWORDS or lower in APPENDIX_KEYWORDS:
+        return True
+    if lower == 'by':
+        return True
+    if re.match(r'^a (thesis|dissertation|project)\s+submitted', lower):
+        return True
+    if re.match(r'^[a-z]+,?\s+\d{4}$', lower):
+        return True
+
+    title = (cover.get('title') or '').strip().lower()
+    author = (cover.get('author') or '').strip().lower()
+    if title and title == lower:
+        return True
+    if author and author == lower:
+        return True
+
+    return False
 
 
 # ═══════════════════════════════════════════════════════════
@@ -333,8 +370,13 @@ Use real values from the thesis. List every heading in toc_entries. Change Summa
             raw = raw.replace(',}', '}').replace(',]', ']')
             return json.loads(raw)
 
-    except Exception:
-        # Fallback — build basic metadata from elements directly
+    except Exception as e:
+        # Fallback — build basic metadata from elements directly.
+        # Logged so future failures show up in Render logs instead of
+        # silently producing a blank cover page.
+        print(f"[detect_document_metadata] AI extraction failed: {e}")
+        traceback.print_exc()
+
         title = ''
         author = ''
         for el in elements[:10]:
@@ -349,10 +391,10 @@ Use real values from the thesis. List every heading in toc_entries. Change Summa
         return {
             "cover_page": {
                 "university": "", "title": title, "author": author,
-                "degree": "Doctor of Philosophy", "department": "", "supervisor": "", "date": ""
+                "degree": "", "department": "", "supervisor": "", "date": ""
             },
             "toc_entries": [],
-            "changes_summary": "Document formatted successfully."
+            "changes_summary": "Document formatted successfully. (AI metadata extraction failed — some cover fields may be blank.)"
         }
 
 
@@ -523,7 +565,7 @@ def build_formatted_docx(metadata, original_elements, style_key, output_path):
             return
         doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
 
-    # ── Write TOC ──
+    # ── Write heading ──
     def write_heading(text, level=1):
         para = doc.add_heading(text, level=level)
         for run in para.runs:
@@ -540,6 +582,7 @@ def build_formatted_docx(metadata, original_elements, style_key, output_path):
         para.paragraph_format.space_after = Pt(rules.get(f'heading{level}', {}).get('spacing_after', 12))
         return para
 
+    # ── Write TOC ──
     def write_toc():
         write_heading('TABLE OF CONTENTS', level=1)
 
@@ -563,7 +606,7 @@ def build_formatted_docx(metadata, original_elements, style_key, output_path):
         run_sep._r.append(fldChar_sep)
 
         # Placeholder text is its own normal run (a run cannot contain a run) —
-        # this is what actually shows up until the reader updates the field.
+        # this is what shows briefly before Word auto-updates the field on open.
         run_placeholder = para.add_run('Right-click and select Update Field to generate TOC')
         run_placeholder.font.name = font_name
         run_placeholder.font.size = Pt(font_size)
@@ -659,7 +702,14 @@ def build_formatted_docx(metadata, original_elements, style_key, output_path):
             prev_was_table_fm = False
             continue
         prev_was_table_fm = False
+
         text = el.get('text', '')
+
+        # Skip leftover title-page / fake-TOC lines from the original doc —
+        # the real cover page and real TOC already cover this content.
+        if is_junk_frontmatter_line(text, cover):
+            continue
+
         style = el.get('style', '')
         level = get_heading_level(style, text)
         if level == 1 and len(doc.paragraphs) > 5:
@@ -685,6 +735,7 @@ def build_formatted_docx(metadata, original_elements, style_key, output_path):
     table_counter = 0
     prev_was_table = False
     chapter_count = 0
+    prev_level = 0
 
     for el in body_elements:
         if el['type'] == 'table':
@@ -703,8 +754,6 @@ def build_formatted_docx(metadata, original_elements, style_key, output_path):
         style = el.get('style', '')
         text_lower = text.lower().strip()
         level = get_heading_level(style, text)
-
-        prev_level = level if level > 0 else 0
 
         is_reference_heading = any(kw in text_lower for kw in REFERENCE_KEYWORDS) and level == 1 and chapter_count > 0
         is_appendix_heading  = any(kw in text_lower for kw in APPENDIX_KEYWORDS)  and level == 1 and chapter_count > 0
@@ -735,6 +784,8 @@ def build_formatted_docx(metadata, original_elements, style_key, output_path):
             else:
                 write_para(text, 'paragraph')
 
+        prev_level = level if level > 0 else 0
+
     # ════════════════════════════════════════
     # SAVE
     # ════════════════════════════════════════
@@ -764,8 +815,6 @@ def upload(request):
         )
 
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-            from django.http import JsonResponse
-            from django.urls import reverse
             return JsonResponse({
                 'status': 'success',
                 'redirect_url': reverse('formatter:processing', kwargs={'doc_id': doc.id})
@@ -797,16 +846,18 @@ def processing(request, doc_id):
             # Get selected style
             style_key = doc.university or 'apa'
 
-            # Build formatted document with hardcoded rules
-            import tempfile
-            from django.core.files.base import ContentFile
-
+            # Build formatted document with hardcoded rules.
+            # Written to /tmp first (python-docx needs a real local path to
+            # save to), then pushed into remote storage (B2/S3) explicitly —
+            # writing straight to doc.formatted_file.path won't work since
+            # that's not a local filesystem path once remote storage is active.
             tmp_path = os.path.join(tempfile.gettempdir(), f'doc_{doc.id}_formatted.docx')
             skipped_images = build_formatted_docx(metadata, original_elements, style_key, tmp_path)
 
             with open(tmp_path, 'rb') as f:
                 doc.formatted_file.save(f'doc_{doc.id}_formatted.docx', ContentFile(f.read()), save=False)
             os.remove(tmp_path)
+
             summary = metadata.get('changes_summary', 'Document formatted successfully.')
             if skipped_images:
                 summary += (
