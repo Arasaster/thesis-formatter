@@ -409,6 +409,13 @@ def build_formatted_docx(metadata, original_elements, style_key, output_path):
     rules = STYLE_RULES.get(style_key, STYLE_RULES['apa'])
     doc = DocxDocument()
 
+    # Force Word to recalculate all fields (TOC page numbers, PAGE fields)
+    # automatically on open — removes the manual "right-click > update field" step.
+    settings_el = doc.settings.element
+    update_fields = OxmlElement('w:updateFields')
+    update_fields.set(qn('w:val'), 'true')
+    settings_el.append(update_fields)
+
     font_name = rules['font_name']
     font_size = rules['font_size']
     line_spacing = rules['line_spacing']
