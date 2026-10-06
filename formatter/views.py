@@ -874,11 +874,12 @@ def processing(request, doc_id):
             user_credit.credits -= 1
             user_credit.save()
 
+
         except Exception as e:
             doc.status = 'failed'
-            doc.changes_summary = str(e)
+            doc.changes_summary = traceback.format_exc()
             doc.save()
-
+        
     return render(request, 'formatter/processing.html', {'doc': doc})
 
 
