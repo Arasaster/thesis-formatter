@@ -177,7 +177,7 @@ def read_docx_structure(file_obj):
                         elements.append({
                             'type': 'paragraph',
                             'text': p.text.strip(),
-                            'style': p.style.name
+                            'style': p.style.name if p.style is not None else 'Normal'
                         })
                     break
 
