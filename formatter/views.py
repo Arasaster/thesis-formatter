@@ -310,7 +310,7 @@ def detect_document_metadata(elements):
 
     try:
         response = client.chat.completions.create(
-            model="deepseek/deepseek-chat",
+            model="openai/gpt-6-luna",
             messages=[
                 {
                     "role": "system",
