@@ -935,6 +935,7 @@ def processing(request, doc_id):
                 user_credit.credits -= 1
                 user_credit.save(update_fields=['credits', 'updated_at'])
 
+                locked_doc.formatted_file = doc.formatted_file.name
                 locked_doc.changes_summary = summary
                 locked_doc.status = 'completed'
                 locked_doc.save(update_fields=['changes_summary', 'status', 'formatted_file'])
