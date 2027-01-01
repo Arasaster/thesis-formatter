@@ -10,6 +10,7 @@ import re
 import io
 import tempfile
 import traceback
+import zipfile
 from docx import Document as DocxDocument
 from docx.shared import Pt, Inches, Emu, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -799,33 +800,60 @@ def build_formatted_docx(metadata, original_elements, style_key, output_path):
 
 @login_required
 def upload(request):
-    user_credit, created = UserCredit.objects.get_or_create(user=request.user)
-    if user_credit.credits == 0:
+    user_credit, _ = UserCredit.objects.get_or_create(user=request.user)
+    if user_credit.credits <= 0:
         return redirect('payments:pricing')
 
+    error = None
     if request.method == 'POST':
         thesis_file = request.FILES.get('thesis')
         citation_style = request.POST.get('citation_style', 'apa')
+        allowed_styles = {value for value, _label in STYLE_CHOICES}
+        max_file_size = 25 * 1024 * 1024
 
-        doc = Document.objects.create(
-            user=request.user,
-            original_file=thesis_file,
-            university=citation_style,
-            status='uploaded'
-        )
+        if thesis_file is None:
+            error = 'Choose a Word document to upload.'
+        elif not thesis_file.name.lower().endswith('.docx'):
+            error = 'Only .docx Word documents are supported.'
+        elif thesis_file.size > max_file_size:
+            error = 'The document must be 25 MB or smaller.'
+        elif citation_style not in allowed_styles:
+            error = 'Choose one of the supported citation styles.'
+        else:
+            try:
+                # A .docx file is a ZIP package containing the main Word document.
+                # This rejects renamed PDFs and arbitrary files before processing.
+                with zipfile.ZipFile(thesis_file) as archive:
+                    if 'word/document.xml' not in archive.namelist():
+                        raise zipfile.BadZipFile('Missing Word document content')
+                thesis_file.seek(0)
+            except (zipfile.BadZipFile, OSError):
+                error = 'This file is not a valid .docx Word document.'
 
-        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-            return JsonResponse({
-                'status': 'success',
-                'redirect_url': reverse('formatter:processing', kwargs={'doc_id': doc.id})
-            })
+        if error:
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({'status': 'error', 'message': error}, status=400)
+        else:
+            doc = Document.objects.create(
+                user=request.user,
+                original_file=thesis_file,
+                university=citation_style,
+                status='uploaded'
+            )
 
-        return redirect('formatter:processing', doc_id=doc.id)
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'status': 'success',
+                    'redirect_url': reverse('formatter:processing', kwargs={'doc_id': doc.id})
+                })
+
+            return redirect('formatter:processing', doc_id=doc.id)
 
     return render(request, 'formatter/upload.html', {
-        'style_choices': STYLE_CHOICES
+        'style_choices': STYLE_CHOICES,
+        'credits': user_credit.credits,
+        'error': error,
     })
-
 
 @login_required
 def processing(request, doc_id):
