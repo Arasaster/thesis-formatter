@@ -982,5 +982,5 @@ def processing(request, doc_id):
 
 @login_required
 def result(request, doc_id):
-    doc = Document.objects.get(id=doc_id, user=request.user)
+    doc = get_object_or_404(Document, id=doc_id, user=request.user)
     return render(request, 'formatter/result.html', {'doc': doc})
