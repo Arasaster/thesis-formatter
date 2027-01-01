@@ -19,6 +19,11 @@ from docx.oxml import OxmlElement
 from django.core.files.base import ContentFile
 from django.http import JsonResponse
 from django.urls import reverse
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 # ═══════════════════════════════════════════════════════════
@@ -857,59 +862,122 @@ def upload(request):
 
 @login_required
 def processing(request, doc_id):
-    doc = Document.objects.get(id=doc_id, user=request.user)
-
-    if doc.status == 'uploaded':
-        try:
+    # Claim the document in a short transaction. The row lock ensures that
+    # concurrent refreshes cannot both start the same formatting job.
+    with transaction.atomic():
+        doc = get_object_or_404(
+            Document.objects.select_for_update(),
+            id=doc_id,
+            user=request.user,
+        )
+        should_process = doc.status == 'uploaded'
+        if should_process:
             doc.status = 'processing'
-            doc.save()
+            doc.save(update_fields=['status'])
 
-            # Read full thesis — no size limit
+    if should_process:
+        tmp_path = None
+        try:
             with doc.original_file.open('rb') as f:
                 original_elements = read_docx_structure(f)
 
-            # AI detects only metadata
             metadata = detect_document_metadata(original_elements)
-
-            # Get selected style
             style_key = doc.university or 'apa'
 
-            # Build formatted document with hardcoded rules.
-            # Written to /tmp first (python-docx needs a real local path to
-            # save to), then pushed into remote storage (B2/S3) explicitly —
-            # writing straight to doc.formatted_file.path won't work since
-            # that's not a local filesystem path once remote storage is active.
-            tmp_path = os.path.join(tempfile.gettempdir(), f'doc_{doc.id}_formatted.docx')
-            skipped_images = build_formatted_docx(metadata, original_elements, style_key, tmp_path)
+            # Use a unique temporary path so concurrent jobs for different
+            # documents cannot overwrite one another's output.
+            with tempfile.NamedTemporaryFile(
+                prefix=f'thesis_{doc.id}_',
+                suffix='.docx',
+                delete=False,
+            ) as tmp_file:
+                tmp_path = tmp_file.name
+
+            skipped_images = build_formatted_docx(
+                metadata, original_elements, style_key, tmp_path
+            )
 
             with open(tmp_path, 'rb') as f:
-                doc.formatted_file.save(f'doc_{doc.id}_formatted.docx', ContentFile(f.read()), save=False)
-            os.remove(tmp_path)
+                doc.formatted_file.save(
+                    f'doc_{doc.id}_formatted.docx',
+                    ContentFile(f.read()),
+                    save=False,
+                )
 
-            summary = metadata.get('changes_summary', 'Document formatted successfully.')
+            summary = metadata.get(
+                'changes_summary',
+                'Document formatted successfully.',
+            )
             if skipped_images:
                 summary += (
                     f" Note: {len(skipped_images)} embedded image(s) could not be "
-                    f"converted (unsupported format) and were left out — please "
+                    f"converted (unsupported format) and were left out. Please "
                     f"re-insert these manually if needed."
                 )
-            doc.changes_summary = summary
-            doc.status = 'completed'
-            doc.save()
 
-            # Deduct credit
-            user_credit = UserCredit.objects.get(user=request.user)
-            user_credit.credits -= 1
-            user_credit.save()
+            # Completion and credit deduction are one database transaction.
+            # A failed transaction cannot leave a completed document uncharged
+            # or deduct a credit without recording completion.
+            with transaction.atomic():
+                locked_doc = Document.objects.select_for_update().get(
+                    id=doc.id,
+                    user=request.user,
+                )
+                user_credit = UserCredit.objects.select_for_update().get(
+                    user=request.user
+                )
 
+                if locked_doc.status != 'processing':
+                    raise RuntimeError('Document is no longer eligible for completion.')
+                if user_credit.credits <= 0:
+                    raise RuntimeError('No credits remain for this formatting job.')
 
-        except Exception as e:
-            doc.status = 'failed'
-            doc.changes_summary = traceback.format_exc()
-            doc.save()
-        
+                user_credit.credits -= 1
+                user_credit.save(update_fields=['credits', 'updated_at'])
+
+                locked_doc.changes_summary = summary
+                locked_doc.status = 'completed'
+                locked_doc.save(update_fields=['changes_summary', 'status', 'formatted_file'])
+
+        except Exception:
+            logger.exception(
+                "Document formatting failed for document_id=%s user_id=%s",
+                doc_id,
+                request.user.id,
+            )
+            # Keep internal tracebacks in server logs, never in the user's page.
+            Document.objects.filter(
+                id=doc_id,
+                user=request.user,
+                status='processing',
+            ).update(
+                status='failed',
+                changes_summary=(
+                    'We could not format this document. Your credit was not '
+                    'deducted. Please check that the file is a valid Word '
+                    'document and try again. If the problem continues, contact support.'
+                ),
+            )
+            try:
+                if doc.formatted_file:
+                    doc.formatted_file.delete(save=False)
+            except Exception:
+                logger.exception(
+                    "Could not clean up formatted file for document_id=%s",
+                    doc_id,
+                )
+        finally:
+            if tmp_path and os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    logger.exception(
+                        "Could not remove temporary file for document_id=%s",
+                        doc_id,
+                    )
+
+    doc.refresh_from_db()
     return render(request, 'formatter/processing.html', {'doc': doc})
-
 
 @login_required
 def result(request, doc_id):
