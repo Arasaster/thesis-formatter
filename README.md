@@ -71,6 +71,15 @@ See [`.env.example`](.env.example) for the expected variable names.
 
 Never commit your real `.env` file, API keys, payment credentials, uploaded documents, generated documents, or local database.
 
+## Render deployment
+
+Configure the Render web service with these commands:
+
+- **Build Command:** `pip install -r requirements.txt && python manage.py collectstatic --no-input`
+- **Start Command:** `python -m gunicorn thesis_formatter.wsgi --log-file -`
+
+Set production environment variables in Render and keep `DEBUG=False`.
+
 ## Running checks and tests
 
 Run Django's system checks and automated tests:
