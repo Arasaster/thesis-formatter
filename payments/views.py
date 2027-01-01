@@ -1,85 +1,111 @@
-from django.shortcuts import render, redirect
-from django.contrib.auth.decorators import login_required
-from django.views.decorators.csrf import csrf_exempt
-from django.http import HttpResponse
-from django.conf import settings
-from .models import CreditPackage, UserCredit, Payment
-import requests
+from decimal import Decimal, InvalidOperation
 import uuid
 
+import requests
+from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
+
+from .models import CreditPackage, Payment, UserCredit
+
+
 def pricing(request):
-    packages = CreditPackage.objects.all().order_by('price')
-    return render(request, 'payments/pricing.html', {
-        'packages': packages
-    })
+    packages = CreditPackage.objects.all().order_by("price")
+    return render(request, "payments/pricing.html", {"packages": packages})
+
 
 @login_required
 def checkout(request):
-    if request.method == 'POST':
-        package_id = request.POST.get('package_id')
-        package = CreditPackage.objects.get(id=package_id)
-        reference = str(uuid.uuid4())
+    if request.method != "POST":
+        return redirect("payments:pricing")
 
-        # Create pending payment
-        Payment.objects.create(
-            user=request.user,
-            package=package,
-            amount=package.price,
-            reference=reference,
-            status='pending'
-        )
+    package = get_object_or_404(CreditPackage, id=request.POST.get("package_id"))
+    reference = str(uuid.uuid4())
 
-        # Amount in kobo (Paystack uses smallest currency unit)
-        amount_kobo = int(package.price * 100)
+    Payment.objects.create(
+        user=request.user,
+        package=package,
+        amount=package.price,
+        reference=reference,
+        status="pending",
+    )
 
-        return render(request, 'payments/checkout.html', {
-            'package': package,
-            'reference': reference,
-            'email': request.user.email,
-            'amount_kobo': amount_kobo,
-            'public_key': settings.PAYSTACK_PUBLIC_KEY,
-        })
+    amount_kobo = int(package.price * 100)
+    return render(
+        request,
+        "payments/checkout.html",
+        {
+            "package": package,
+            "reference": reference,
+            "email": request.user.email,
+            "amount_kobo": amount_kobo,
+            "public_key": settings.PAYSTACK_PUBLIC_KEY,
+        },
+    )
 
-    return redirect('payments:pricing')
 
 @login_required
 def verify_payment(request):
-    reference = request.GET.get('reference')
-
+    reference = request.GET.get("reference")
     if not reference:
-        return redirect('payments:pricing')
+        return redirect("payments:pricing")
 
-    # Verify with Paystack
-    headers = {
-        'Authorization': f'Bearer {settings.PAYSTACK_SECRET_KEY}'
-    }
+    # Only the account that initiated a payment may complete its verification.
+    payment = get_object_or_404(Payment, reference=reference, user=request.user)
+
+    if payment.status == "success":
+        return redirect("dashboard:home")
+
+    if not settings.PAYSTACK_SECRET_KEY:
+        return redirect("payments:pricing")
 
     try:
         response = requests.get(
-            f'https://api.paystack.co/transaction/verify/{reference}',
-            headers=headers
+            f"https://api.paystack.co/transaction/verify/{reference}",
+            headers={"Authorization": f"Bearer {settings.PAYSTACK_SECRET_KEY}"},
+            timeout=15,
         )
-        data = response.json()
+        response.raise_for_status()
+        payload = response.json()
+    except (requests.RequestException, ValueError):
+        return redirect("payments:pricing")
 
-        if data.get('data', {}).get('status') == 'success':
-            payment = Payment.objects.get(reference=reference)
+    gateway_data = payload.get("data") or {}
+    if (
+        payload.get("status") is not True
+        or gateway_data.get("status") != "success"
+        or gateway_data.get("reference") != reference
+        or gateway_data.get("currency") != "NGN"
+    ):
+        return redirect("payments:pricing")
 
-            # Prevent double crediting
-            if payment.status != 'success':
-                payment.status = 'success'
-                payment.save()
+    try:
+        paid_amount = int(gateway_data.get("amount"))
+        expected_amount = int(Decimal(payment.amount) * 100)
+    except (TypeError, ValueError, InvalidOperation):
+        return redirect("payments:pricing")
 
-                # Add credits
-                user_credit, created = UserCredit.objects.get_or_create(
-                    user=request.user
-                )
-                user_credit.credits += payment.package.credits
-                user_credit.save()
+    if paid_amount != expected_amount:
+        return redirect("payments:pricing")
 
-            return redirect('dashboard:home')
+    # Lock the payment row so concurrent callbacks cannot credit it twice.
+    with transaction.atomic():
+        payment = Payment.objects.select_for_update().get(
+            reference=reference,
+            user=request.user,
+        )
 
-        else:
-            return redirect('payments:pricing')
+        if payment.status != "success":
+            if payment.package_id is None:
+                return redirect("payments:pricing")
 
-    except Exception as e:
-        return redirect('payments:pricing')
+            user_credit, _ = UserCredit.objects.get_or_create(user=payment.user)
+            user_credit = UserCredit.objects.select_for_update().get(pk=user_credit.pk)
+            user_credit.credits += payment.package.credits
+            user_credit.save(update_fields=["credits", "updated_at"])
+
+            payment.status = "success"
+            payment.save(update_fields=["status"])
+
+    return redirect("dashboard:home")
