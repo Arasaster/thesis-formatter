@@ -1,14 +1,17 @@
 from io import BytesIO
 import os
 import tempfile
+from unittest.mock import patch
 
 from django.test import SimpleTestCase, TestCase
+from django.test import override_settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.contrib.auth.models import User
 from django.urls import reverse
 from payments.models import UserCredit
 from docx import Document as DocxDocument
 
+from .models import Document
 from .views import (
     build_formatted_docx,
     get_heading_level,
@@ -151,3 +154,195 @@ class ThesisUploadValidationTests(TestCase):
         response = self.client.post(self.url, {"thesis": upload})
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json()["message"], "The document must be 25 MB or smaller.")
+
+
+class DocumentProcessingTests(TestCase):
+    def setUp(self):
+        self.storage_directory = tempfile.TemporaryDirectory()
+        storage_override = override_settings(
+            STORAGES={
+                "default": {
+                    "BACKEND": "django.core.files.storage.FileSystemStorage",
+                    "OPTIONS": {"location": self.storage_directory.name},
+                },
+                "staticfiles": {
+                    "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+                },
+            }
+        )
+        storage_override.enable()
+        self.addCleanup(storage_override.disable)
+        self.addCleanup(self.storage_directory.cleanup)
+
+        self.user = User.objects.create_user(
+            username="processor",
+            password="test-password",
+        )
+        self.credit = UserCredit.objects.create(user=self.user, credits=3)
+        self.client.force_login(self.user)
+
+    def create_document(self, user=None):
+        source = DocxDocument()
+        source.add_paragraph("Original test thesis", style="Title")
+        source.add_paragraph("Chapter One: Introduction", style="Heading 1")
+        source.add_paragraph("Distinctive processing test content.")
+        file_buffer = BytesIO()
+        source.save(file_buffer)
+
+        return Document.objects.create(
+            user=user or self.user,
+            university="apa",
+            original_file=SimpleUploadedFile(
+                "source.docx",
+                file_buffer.getvalue(),
+                content_type=(
+                    "application/vnd.openxmlformats-officedocument."
+                    "wordprocessingml.document"
+                ),
+            ),
+        )
+
+    @staticmethod
+    def metadata():
+        return {
+            "cover_page": {
+                "university": "Test University",
+                "title": "Processed Test Thesis",
+                "author": "Test Author",
+                "degree": "Master of Science",
+                "department": "Testing",
+                "supervisor": "",
+                "date": "January 2027",
+            },
+            "toc_entries": [],
+            "changes_summary": "Applied test formatting.",
+        }
+
+    def processing_url(self, document):
+        return reverse("formatter:processing", kwargs={"doc_id": document.id})
+
+    def test_successful_processing_deducts_one_credit_and_saves_readable_output(self):
+        document = self.create_document()
+
+        with patch(
+            "formatter.views.detect_document_metadata",
+            return_value=self.metadata(),
+        ):
+            response = self.client.get(self.processing_url(document))
+
+        self.assertEqual(response.status_code, 200)
+        document.refresh_from_db()
+        self.credit.refresh_from_db()
+        self.assertEqual(document.status, "completed")
+        self.assertEqual(self.credit.credits, 2)
+        self.assertEqual(
+            document.formatted_file.name,
+            f"formatted/doc_{document.id}_formatted.docx",
+        )
+
+        with document.formatted_file.open("rb") as formatted_file:
+            formatted = DocxDocument(formatted_file)
+        formatted_text = "\n".join(
+            paragraph.text for paragraph in formatted.paragraphs
+        )
+        self.assertIn("Distinctive processing test content.", formatted_text)
+
+    def test_failed_builder_does_not_deduct_credit(self):
+        document = self.create_document()
+
+        with (
+            patch(
+                "formatter.views.detect_document_metadata",
+                return_value=self.metadata(),
+            ),
+            patch(
+                "formatter.views.build_formatted_docx",
+                side_effect=RuntimeError("test formatting failure"),
+            ),
+        ):
+            response = self.client.get(self.processing_url(document))
+
+        self.assertEqual(response.status_code, 200)
+        document.refresh_from_db()
+        self.credit.refresh_from_db()
+        self.assertEqual(document.status, "failed")
+        self.assertFalse(document.formatted_file)
+        self.assertEqual(self.credit.credits, 3)
+
+    def test_repeated_processing_request_deducts_only_once(self):
+        document = self.create_document()
+
+        with (
+            patch(
+                "formatter.views.detect_document_metadata",
+                return_value=self.metadata(),
+            ) as metadata,
+            patch(
+                "formatter.views.build_formatted_docx",
+                wraps=build_formatted_docx,
+            ) as builder,
+        ):
+            first_response = self.client.get(self.processing_url(document))
+            second_response = self.client.get(self.processing_url(document))
+
+        document.refresh_from_db()
+        self.credit.refresh_from_db()
+        self.assertEqual(first_response.status_code, 200)
+        self.assertEqual(second_response.status_code, 200)
+        self.assertEqual(document.status, "completed")
+        self.assertEqual(self.credit.credits, 2)
+        metadata.assert_called_once()
+        builder.assert_called_once()
+
+    def test_other_user_cannot_process_or_access_document(self):
+        other_user = User.objects.create_user(
+            username="other-processor",
+            password="test-password",
+        )
+        other_credit = UserCredit.objects.create(user=other_user, credits=4)
+        document = self.create_document()
+        self.client.force_login(other_user)
+
+        with (
+            patch("formatter.views.detect_document_metadata") as metadata,
+            patch("formatter.views.build_formatted_docx") as builder,
+        ):
+            responses = [
+                self.client.get(self.processing_url(document)),
+                self.client.get(
+                    reverse("formatter:result", kwargs={"doc_id": document.id})
+                ),
+                self.client.get(
+                    reverse("documents:download", kwargs={"doc_id": document.id})
+                ),
+            ]
+
+        self.assertEqual([response.status_code for response in responses], [404] * 3)
+        metadata.assert_not_called()
+        builder.assert_not_called()
+        document.refresh_from_db()
+        self.credit.refresh_from_db()
+        other_credit.refresh_from_db()
+        self.assertEqual(document.status, "uploaded")
+        self.assertEqual(self.credit.credits, 3)
+        self.assertEqual(other_credit.credits, 4)
+
+    def test_user_without_credits_is_rejected_before_processing(self):
+        self.credit.credits = 0
+        self.credit.save(update_fields=["credits", "updated_at"])
+        document = self.create_document()
+
+        with (
+            patch("formatter.views.detect_document_metadata") as metadata,
+            patch("formatter.views.build_formatted_docx") as builder,
+        ):
+            response = self.client.get(self.processing_url(document))
+
+        document.refresh_from_db()
+        self.credit.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(document.status, "failed")
+        self.assertFalse(document.formatted_file)
+        self.assertEqual(self.credit.credits, 0)
+        metadata.assert_not_called()
+        builder.assert_not_called()

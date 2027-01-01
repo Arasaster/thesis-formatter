@@ -872,8 +872,20 @@ def processing(request, doc_id):
         )
         should_process = doc.status == 'uploaded'
         if should_process:
-            doc.status = 'processing'
-            doc.save(update_fields=['status'])
+            user_credit = UserCredit.objects.select_for_update().filter(
+                user=request.user
+            ).first()
+            if user_credit is None or user_credit.credits <= 0:
+                doc.status = 'failed'
+                doc.changes_summary = (
+                    'You do not have enough credits to process this document. '
+                    'Your credit was not deducted.'
+                )
+                doc.save(update_fields=['status', 'changes_summary'])
+                should_process = False
+            else:
+                doc.status = 'processing'
+                doc.save(update_fields=['status'])
 
     if should_process:
         tmp_path = None
