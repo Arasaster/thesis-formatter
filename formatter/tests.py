@@ -2,7 +2,11 @@ from io import BytesIO
 import os
 import tempfile
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.contrib.auth.models import User
+from django.urls import reverse
+from payments.models import UserCredit
 from docx import Document as DocxDocument
 
 from .views import (
@@ -106,3 +110,44 @@ class FormattedDocumentTests(SimpleTestCase):
             self.assertIn("A Test Thesis", text)
             self.assertIn("Chapter One: Introduction", text)
             self.assertIn("The study begins here.", text)
+
+
+
+class ThesisUploadValidationTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="upload-tester", password="test-password")
+        UserCredit.objects.create(user=self.user, credits=3)
+        self.client.force_login(self.user)
+        self.url = reverse("formatter:upload")
+
+    def test_upload_page_displays_available_credits(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["credits"], 3)
+
+    def test_rejects_missing_file(self):
+        response = self.client.post(self.url, {"citation_style": "apa"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Choose a Word document to upload.")
+
+    def test_rejects_non_docx_extension(self):
+        upload = SimpleUploadedFile("thesis.pdf", b"not a Word file")
+        response = self.client.post(self.url, {"thesis": upload})
+        self.assertContains(response, "Only .docx Word documents are supported.")
+
+    def test_rejects_invalid_docx_package(self):
+        upload = SimpleUploadedFile("thesis.docx", b"not a ZIP package")
+        response = self.client.post(self.url, {"thesis": upload})
+        self.assertContains(response, "This file is not a valid .docx Word document.")
+
+    def test_rejects_unsupported_citation_style(self):
+        upload = SimpleUploadedFile("thesis.docx", b"placeholder")
+        response = self.client.post(
+            self.url, {"thesis": upload, "citation_style": "unsupported"}
+        )
+        self.assertContains(response, "Choose one of the supported citation styles.")
+
+    def test_rejects_files_over_25_mb(self):
+        upload = SimpleUploadedFile("thesis.docx", b"x" * (25 * 1024 * 1024 + 1))
+        response = self.client.post(self.url, {"thesis": upload})
+        self.assertContains(response, "The document must be 25 MB or smaller.")
