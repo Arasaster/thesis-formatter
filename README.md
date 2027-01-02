@@ -4,6 +4,25 @@ Thesis Formatter is a Django web application for formatting academic Word docume
 
 Live application: https://thesisformat.onrender.com/
 
+## Screenshots
+
+The screenshots below show the main user journey, from the landing page to the finished formatted document.
+
+### Homepage
+![Thesis Formatter homepage](docs/screenshots/homepage.png)
+
+### Dashboard
+![User dashboard](docs/screenshots/dashboard.png)
+
+### Document upload
+![Document upload interface](docs/screenshots/upload.png)
+
+### Processing
+![Document formatting in progress](docs/screenshots/processing.png)
+
+### Formatted document
+![Formatted document preview](docs/screenshots/formatted-document.png)
+
 ## Current capabilities
 
 - Accepts academic documents in Microsoft Word `.docx` format.
@@ -39,7 +58,7 @@ cd thesis-formatter
 
 python -m venv .venv
 # Windows:
-.venv\Scripts\activate
+.venv\\Scripts\\activate
 # macOS/Linux:
 source .venv/bin/activate
 
