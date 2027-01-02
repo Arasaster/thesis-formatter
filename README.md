@@ -112,14 +112,14 @@ GitHub Actions runs these checks on pushes and pull requests to `main`.
 
 ## Contributing
 
-Thesis Formatter is currently source-available with restricted contribution permissions. The repository is public for inspection, issue reporting, and approved collaboration. Only contributors expressly approved by the project owner may use the source code for contribution work. Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing or starting a change.
+Contributions, bug reports, and documentation improvements are welcome. For substantial changes, open an issue first to discuss the proposed approach. See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, testing, and pull request guidelines.
 
 ## Project status
 
 This project is actively being improved. Please check the issue tracker for known problems and planned work.
 
-## License and source access
+## License
 
-Thesis Formatter uses a custom source-available contributor licence, not an OSI-approved open-source licence. The source code is publicly viewable, but permission to use, run, modify, or deploy it is restricted to contributors expressly approved by the project owner and only for work intended for this project. Independent deployment, redistribution, resale, and other commercial use require prior written permission. The project owner retains the right to operate and commercialise Thesis Formatter. The hosted website remains available to users under its applicable website terms.
+Thesis Formatter is licensed under the [MIT License](LICENSE). You may use, copy, modify, distribute, sublicense, and commercially use the project in accordance with its terms.
 
-See [LICENSE](LICENSE) for the full terms and [CONTRIBUTING.md](CONTRIBUTING.md) for the approval process. This custom licence is a working draft and should be reviewed by a qualified lawyer before being relied upon.
+The licence applies to project materials owned by this repository's copyright holder. Third-party dependencies, assets, and other materials remain subject to their respective licences. The hosted website is also subject to its applicable website terms.
