@@ -1,0 +1,32 @@
+{
+  "snapshot_date": "2027-01-02",
+  "source": "Aggregate counts queried directly from the production database",
+  "scope": "Cumulative records present at snapshot time; not live analytics",
+  "adoption": {
+    "registered_accounts": 6,
+    "accounts_with_at_least_one_document_upload": 3,
+    "uploader_share_of_registered_accounts": 0.5
+  },
+  "documents": {
+    "total_records": 22,
+    "status_counts": {
+      "completed": 10,
+      "failed": 10,
+      "processing": 2
+    }
+  },
+  "historical_context": {
+    "processing_records": 2,
+    "processing_records_are_historical_testing_artifacts": true,
+    "underlying_error_reported_fixed_by_maintainer": true,
+    "records_intentionally_preserved_without_status_rewrite": true,
+    "failed_record_causes_fully_classified": false
+  },
+  "limitations": [
+    "Status counts are a snapshot of stored values, not a measured current-version success rate.",
+    "No monthly active-user measure is claimed.",
+    "No revenue or successful payment volume is claimed.",
+    "The causes of all failed records have not been conclusively established."
+  ],
+  "privacy": "Aggregate metrics only; no personal identifiers, document names, file paths, payment references, or document contents."
+}
