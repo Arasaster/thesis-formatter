@@ -1,38 +1,39 @@
 # Contributing to Thesis Formatter
 
-Thank you for your interest in improving Thesis Formatter.
+Thank you for your interest in improving Thesis Formatter. Contributions, bug reports, documentation improvements, and thoughtful feedback are welcome.
 
-Thesis Formatter is a source-available project with restricted contribution permissions. Its public repository can be inspected, but public visibility does not grant general permission to use, run, copy, modify, deploy, or redistribute the source code.
+## Before you start
 
-## Approval comes first
+- For substantial changes, open an issue first to discuss the problem and proposed approach.
+- Check existing issues and pull requests to avoid duplicate work.
+- Small fixes and documentation improvements can be submitted directly as pull requests.
 
-Contributions are currently limited to people expressly approved by the project owner.
+## Development setup
 
-1. Open an issue describing the problem or improvement you want to work on.
-2. Wait for the project owner to approve the proposed contribution.
-3. Do not begin using or modifying the project source code for contribution work until you have that approval.
-4. Once approved, coordinate the implementation approach before opening a pull request.
+1. Fork the repository and clone your fork.
+2. Create and activate a virtual environment.
+3. Install dependencies with `pip install -r requirements.txt`.
+4. Configure local environment variables using `.env.example`. Never use production credentials.
+5. Run migrations with `python manage.py migrate`.
+6. Run checks and tests before submitting changes:
 
-Submitting an issue or requesting approval does not automatically make someone an approved contributor.
+```bash
+python manage.py check
+python manage.py test
+```
 
-## Contribution expectations
+## Pull request expectations
 
-Approved contributors should:
-
-- Keep pull requests focused and explain the problem and expected behaviour.
+- Keep each pull request focused and explain the problem and expected behaviour.
 - Add or update automated tests for changed behaviour.
-- Run `python manage.py check` and `python manage.py test`.
-- Avoid committing real academic documents, credentials, personal data, or production database content.
-- Never include API keys, payment credentials, environment files, or user uploads.
-- Identify third-party code, assets, and dependencies, including their licences.
-- Avoid unrelated refactoring or changes to production configuration without prior agreement.
+- Describe any database, configuration, or deployment implications.
+- Avoid unrelated refactoring.
+- Do not commit real academic documents, credentials, personal data, production database content, environment files, API keys, payment credentials, or user uploads.
+- Identify third-party code, assets, and dependencies and preserve their licence notices.
+- Be respectful and constructive in reviews and discussions.
 
-## Contribution rights
+## Licensing
 
-Contributors retain ownership of their original contributions. By intentionally submitting a contribution for inclusion, contributors grant the project owner the rights described in section 5 of the repository's [LICENSE](LICENSE), including the right to incorporate, modify, distribute, and commercialise the contribution as part of Thesis Formatter and its related services.
+Thesis Formatter is distributed under the MIT License. By submitting a contribution, you agree that your contribution will be made available under the same MIT License. You retain copyright ownership of your original contribution.
 
-The project owner may decline or close a contribution that does not fit the project's direction, quality requirements, or licensing conditions.
-
-## Questions
-
-Use the repository issue tracker to discuss bugs, proposed changes, and requests to become an approved contributor. Do not post private documents, credentials, or sensitive user information in public issues.
+See [LICENSE](LICENSE) for the complete licence text. Third-party dependencies and assets remain subject to their own licences.
