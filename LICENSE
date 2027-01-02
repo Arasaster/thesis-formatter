@@ -1,0 +1,54 @@
+THESIS FORMATTER SOURCE-AVAILABLE CONTRIBUTOR LICENCE
+Copyright (c) 2027 Elisha Obadahun. All rights reserved.
+
+IMPORTANT
+This is a custom, source-available licence. It is not an open-source licence approved by the Open Source Initiative. It has not been reviewed by a lawyer. Do not rely on it as a substitute for legal advice.
+
+1. OWNERSHIP AND SCOPE
+This licence applies only to source code and other materials in this repository that are owned by the Thesis Formatter project owner ("Project Owner"). It does not replace or override the separate licences of third-party software, dependencies, fonts, images, datasets, or other third-party materials.
+
+The Project Owner retains ownership of the project materials, except for rights in contributions as described in section 5.
+
+2. PUBLIC VISIBILITY IS NOT A GENERAL USE PERMISSION
+The repository is publicly viewable so that people can inspect the project, report issues, discuss it, and request permission to contribute.
+
+Viewing the repository does not grant permission to use, copy, modify, run, deploy, distribute, sublicense, sell, or create another product from the project source code.
+
+No rights are granted except those expressly stated in this licence or separately authorised in writing by the Project Owner.
+
+3. LIMITED PERMISSION FOR APPROVED CONTRIBUTORS
+A person who has been expressly approved by the Project Owner to contribute ("Approved Contributor") is granted a limited, non-exclusive, non-transferable permission to access, copy, modify, and run the project source code only as reasonably necessary to prepare, test, and submit contributions intended for inclusion in Thesis Formatter.
+
+This permission does not authorise an Approved Contributor to:
+- deploy or operate an independent public or commercial instance of the project;
+- use the project source code to build, market, or operate a competing or derivative product or service;
+- sell, rent, sublicense, redistribute, or commercially exploit the project source code or a modified version;
+- share project source code with people who have not been approved to contribute; or
+- remove or alter copyright or licence notices.
+
+Any use outside the limited contribution purpose requires the Project Owner's prior written permission.
+
+The Project Owner may withdraw a contributor's approval. Permission under this section ends when approval is withdrawn or this licence is materially breached. Any continued use after that point requires separate written permission.
+
+4. PROJECT OWNER'S RIGHTS
+Nothing in this licence restricts the Project Owner or people authorised by the Project Owner from developing, modifying, operating, hosting, distributing, licensing, or commercially exploiting Thesis Formatter and services based on it.
+
+The public Thesis Formatter website may be used by members of the public under the website's applicable terms. Access to the hosted website does not grant rights to the underlying source code.
+
+5. CONTRIBUTIONS
+An Approved Contributor retains ownership of original work they create and submit, subject to any rights belonging to third parties.
+
+By intentionally submitting a contribution for inclusion in Thesis Formatter, the contributor grants the Project Owner a perpetual, worldwide, non-exclusive, royalty-free licence to use, reproduce, modify, adapt, combine, distribute, publicly display, make available, sublicense, and commercially exploit that contribution as part of Thesis Formatter, its source code, hosted services, and related products or services.
+
+This grant allows the Project Owner to maintain and commercialise the project without requiring a separate permission for each contribution. It does not transfer ownership of the contributor's copyright.
+
+Contributors must have the rights necessary to submit their contributions and must identify third-party code or materials and their applicable licences.
+
+6. NO WARRANTY
+The project materials are provided "as is", without warranties or conditions of any kind, to the maximum extent permitted by applicable law. The Project Owner does not guarantee that the software is error-free, secure, or fit for a particular purpose.
+
+7. CONTACT AND SEPARATE PERMISSION
+To request contributor approval or written permission for another use, contact the Project Owner through the contact details published in the repository or project website.
+
+8. GOVERNING LAW
+The governing law and dispute-resolution terms for this licence should be confirmed by the Project Owner with a qualified legal professional before relying on this document. Nothing in this section is intended to select a governing law by implication.
