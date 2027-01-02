@@ -112,17 +112,14 @@ GitHub Actions runs these checks on pushes and pull requests to `main`.
 
 ## Contributing
 
-Bug reports, focused fixes, and improvements to document-formatting accuracy are welcome. Before opening a pull request:
-
-1. Explain the problem and the expected behaviour.
-2. Add or update tests for the change.
-3. Run `python manage.py check` and `python manage.py test`.
-4. Avoid including real academic documents or personal data in commits and test fixtures.
+Thesis Formatter is currently source-available with restricted contribution permissions. The repository is public for inspection, issue reporting, and approved collaboration. Only contributors expressly approved by the project owner may use the source code for contribution work. Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing or starting a change.
 
 ## Project status
 
 This project is actively being improved. Please check the issue tracker for known problems and planned work.
 
-## License
+## License and source access
 
-No license has been added to this repository yet. Until a license is published, the default copyright rules apply and reuse is not automatically granted.
+Thesis Formatter uses a custom source-available contributor licence, not an OSI-approved open-source licence. The source code is publicly viewable, but permission to use, run, modify, or deploy it is restricted to contributors expressly approved by the project owner and only for work intended for this project. Independent deployment, redistribution, resale, and other commercial use require prior written permission. The project owner retains the right to operate and commercialise Thesis Formatter. The hosted website remains available to users under its applicable website terms.
+
+See [LICENSE](LICENSE) for the full terms and [CONTRIBUTING.md](CONTRIBUTING.md) for the approval process. This custom licence is a working draft and should be reviewed by a qualified lawyer before being relied upon.
